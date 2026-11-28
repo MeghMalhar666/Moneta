@@ -1,7 +1,13 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { showToast } from '../components/Toast';
 import { dataAdapter, type AuthUser } from '../lib/data';
+import { buildDemoSeed } from '../lib/demoData';
 import { startOutboxProcessor } from '../lib/outbox';
-import { useSettings } from '../lib/queries/settings';
+import { entryKeys } from '../lib/queries/entries';
+import { palaceKeys } from '../lib/queries/palaces';
+import { settingsKeys, useSettings } from '../lib/queries/settings';
+import { tagKeys } from '../lib/queries/tags';
 import { useDraftStore } from '../features/capture/useDraft';
 
 interface AuthContextValue {
@@ -38,9 +44,11 @@ function TextSizeSync() {
 }
 
 export function AuthGate({ children }: { children: ReactNode }) {
+  const queryClient = useQueryClient();
   const [user, setUser] = useState<AuthUser | null>(null);
   const [authError, setAuthError] = useState<string | null>(null);
   const hydrateDraft = useDraftStore((s) => s.hydrate);
+  const demoSeededRef = useRef(false);
 
   const runSessionCheck = useCallback(async () => {
     setAuthError(null);
@@ -50,11 +58,27 @@ export function AuthGate({ children }: { children: ReactNode }) {
       if (res.error) setAuthError(res.error);
       if (res.user) {
         void dataAdapter.purgeStaleDeletedEntries(60_000);
+        if (
+          !demoSeededRef.current &&
+          typeof window !== 'undefined' &&
+          new URLSearchParams(window.location.search).get('demo') === '1'
+        ) {
+          demoSeededRef.current = true;
+          await dataAdapter.replaceAllWithDemoData(buildDemoSeed());
+          await dataAdapter.upsertSettings({ onboarding_done: true });
+          await queryClient.invalidateQueries({ queryKey: entryKeys.all });
+          await queryClient.invalidateQueries({ queryKey: tagKeys.all });
+          await queryClient.invalidateQueries({ queryKey: palaceKeys.all });
+          await queryClient.invalidateQueries({ queryKey: settingsKeys.all });
+          const cleanUrl = window.location.pathname;
+          window.history.replaceState({}, '', cleanUrl);
+          showToast({ message: 'Loaded 40 sample notes, 5 tags, and Home palace' });
+        }
       }
     } catch (err) {
       setAuthError(err instanceof Error ? err.message : 'Unable to connect');
     }
-  }, []);
+  }, [queryClient]);
 
   useEffect(() => {
     void hydrateDraft();

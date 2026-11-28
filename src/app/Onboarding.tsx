@@ -1,15 +1,23 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import { Bell, Check } from 'lucide-react';
 import { Button } from '../components/Button';
 import { showToast } from '../components/Toast';
+import { dataAdapter } from '../lib/data';
+import { buildDemoSeed } from '../lib/demoData';
+import { entryKeys } from '../lib/queries/entries';
+import { palaceKeys } from '../lib/queries/palaces';
 import { useUpdateSettings } from '../lib/queries/settings';
+import { tagKeys } from '../lib/queries/tags';
 
 export function Onboarding() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const updateSettings = useUpdateSettings();
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [practiceText, setPracticeText] = useState('');
+  const [seeding, setSeeding] = useState(false);
   const [notifStatus, setNotifStatus] = useState<string>(() =>
     typeof window !== 'undefined' && 'Notification' in window
       ? Notification.permission
@@ -19,6 +27,21 @@ export function Onboarding() {
   const finish = async () => {
     await updateSettings.mutateAsync({ onboarding_done: true });
     navigate('/', { replace: true });
+  };
+
+  const finishWithSampleData = async () => {
+    setSeeding(true);
+    try {
+      await dataAdapter.replaceAllWithDemoData(buildDemoSeed());
+      await updateSettings.mutateAsync({ onboarding_done: true });
+      await queryClient.invalidateQueries({ queryKey: entryKeys.all });
+      await queryClient.invalidateQueries({ queryKey: tagKeys.all });
+      await queryClient.invalidateQueries({ queryKey: palaceKeys.all });
+      showToast({ message: 'Loaded 40 sample notes, 5 tags, and Home palace' });
+      navigate('/', { replace: true });
+    } finally {
+      setSeeding(false);
+    }
   };
 
   const requestNotifs = async () => {
@@ -32,17 +55,27 @@ export function Onboarding() {
 
   return (
     <section className="mx-auto w-full max-w-[600px] space-y-6 py-4">
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <span className="text-[0.9rem] font-semibold uppercase tracking-[0.06em] text-[var(--ink-muted)] tabular-nums">
           Step {step} of 3
         </span>
-        <button
-          type="button"
-          onClick={() => void finish()}
-          className="min-h-[48px] px-3 text-[0.95rem] font-medium text-[var(--ink-muted)] underline underline-offset-4 cursor-pointer hover:text-[var(--ink)]"
-        >
-          Skip to capture
-        </button>
+        <div className="flex flex-wrap items-center gap-1">
+          <button
+            type="button"
+            disabled={seeding}
+            onClick={() => void finishWithSampleData()}
+            className="min-h-[48px] px-3 text-[0.95rem] font-medium text-[var(--accent)] underline underline-offset-4 cursor-pointer hover:opacity-80 disabled:opacity-50"
+          >
+            {seeding ? 'Loading sample data…' : 'Start with sample data'}
+          </button>
+          <button
+            type="button"
+            onClick={() => void finish()}
+            className="min-h-[48px] px-3 text-[0.95rem] font-medium text-[var(--ink-muted)] underline underline-offset-4 cursor-pointer hover:text-[var(--ink)]"
+          >
+            Skip to capture
+          </button>
+        </div>
       </div>
 
       <div className="rounded-[8px] border border-[var(--ink)] bg-[var(--surface)] p-6 space-y-5">

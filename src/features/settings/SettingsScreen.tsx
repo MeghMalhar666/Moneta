@@ -90,7 +90,11 @@ export function SettingsScreen() {
       await queryClient.invalidateQueries({ queryKey: tagKeys.all });
       await queryClient.invalidateQueries({ queryKey: palaceKeys.all });
       setConfirmDemoOpen(false);
-      showToast({ message: 'Demo notes and Home palace loaded' });
+      showToast({
+        message: 'Demo notes and Home palace loaded',
+        linkTo: '/day',
+        linkLabel: 'Open Day log',
+      });
     } finally {
       setSeeding(false);
     }
