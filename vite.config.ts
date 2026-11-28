@@ -1,10 +1,34 @@
+import { loadEnv, type Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { createGroqMiddleware } from './server/groqMiddleware';
+
+function groqServerPlugin(): Plugin {
+  const getConfig = (mode: string) => {
+    const env = loadEnv(mode, process.cwd(), '');
+    return {
+      apiKey: env.GROQ_API_KEY || process.env.GROQ_API_KEY,
+      whisperModel: env.GROQ_WHISPER_MODEL || 'whisper-large-v3-turbo',
+      chatModel: env.GROQ_CHAT_MODEL || 'openai/gpt-oss-20b',
+    };
+  };
+
+  return {
+    name: 'moneta-groq-api',
+    configureServer(server) {
+      server.middlewares.use(createGroqMiddleware(() => getConfig(server.config.mode)));
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use(createGroqMiddleware(() => getConfig('production')));
+    },
+  };
+}
 
 export default defineConfig({
   plugins: [
+    groqServerPlugin(),
     react(),
     tailwindcss(),
     VitePWA({

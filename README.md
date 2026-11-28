@@ -40,15 +40,21 @@ npm run preview
 
 ## Environment Variables
 
-Create `.env.local` for Supabase cloud sync:
+Create `.env.local` for Supabase cloud sync and/or server-side Groq Whisper & Q&A:
 
 ```env
+GROQ_API_KEY=gsk_...
+GROQ_WHISPER_MODEL=whisper-large-v3-turbo
+GROQ_CHAT_MODEL=openai/gpt-oss-20b
+
 VITE_SUPABASE_URL=https://<project-ref>.supabase.co
 VITE_SUPABASE_ANON_KEY=<publishable-anon-key>
 VITE_DEMO=1
 VITE_DEMO_EMAIL=demo@moneta.app
 VITE_DEMO_PASSWORD=<password>
 ```
+
+> `GROQ_API_KEY` stays strictly server-side (loaded by Vite middleware in dev/preview or Supabase Edge Functions `transcribe`, `ask`, `suggest-palace` via `AI_API_KEY`) and is never bundled into browser JavaScript.
 
 ---
 

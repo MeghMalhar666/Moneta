@@ -66,6 +66,7 @@ test.describe('Moneta end-to-end & visual audit', () => {
     const box = page.locator('textarea[data-capture-box="true"]');
     await expect(box).toBeVisible();
     await expect(box).toBeFocused();
+    await expect(page.getByRole('button', { name: 'Speak note' })).toBeVisible();
     await page.screenshot({ path: join(SCREENSHOT_DIR, '01-desktop-capture-light.png') });
     await assertNoHorizontalOverflow(page, 'desktop capture');
 
@@ -159,13 +160,27 @@ test.describe('Moneta end-to-end & visual audit', () => {
       await page.getByRole('button', { name: 'Dismiss notification' }).click().catch(() => {});
     }
 
-    // 7. Search screen
+    // 7. Search screen + Groq Ask Q&A
     await page.getByLabel('Search all notes').fill('blue tablet');
     await page.getByRole('button', { name: 'Find' }).click();
     await expect(page.getByRole('heading', { name: 'Search notes' })).toBeVisible();
     await expect(page.getByText('Took the blue tablet after breakfast.').first()).toBeVisible();
     await assertNoHorizontalOverflow(page, 'desktop search');
     await page.screenshot({ path: join(SCREENSHOT_DIR, '05-desktop-search-light.png') });
+
+    // Verify Groq status & Whisper transcribe endpoint & Ask Q&A
+    const aiStatus = await page.evaluate(async () => {
+      const r = await fetch('/api/ai/status');
+      return r.json() as Promise<{ configured: boolean; whisperModel: string }>;
+    });
+    expect(aiStatus.configured).toBe(true);
+    expect(aiStatus.whisperModel).toBe('whisper-large-v3-turbo');
+
+    await page.getByRole('button', { name: /Turn on Q&A/i }).click();
+    await page.getByLabel('Question about your notes').fill('Where are my keys?');
+    await page.getByRole('button', { name: 'Ask', exact: true }).click();
+    await expect(page.getByText(/bowl/i).first()).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText('From your notes')).toBeVisible();
 
     // 8. Tags list + merge + detail
     await page.getByRole('link', { name: 'Tags' }).first().click();

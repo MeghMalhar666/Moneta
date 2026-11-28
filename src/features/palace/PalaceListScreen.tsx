@@ -1,9 +1,16 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { MapPin, Plus, Trash2 } from 'lucide-react';
 import { Button } from '../../components/Button';
 import { Sheet } from '../../components/Sheet';
 import { showToast } from '../../components/Toast';
+import {
+  buildPalaceFromSuggestion,
+  getAiStatus,
+  isAiOptedIn,
+  setAiOptedIn,
+  suggestPalace,
+} from '../../lib/ai';
 import { dataAdapter } from '../../lib/data';
 import { formatTime } from '../../lib/dates';
 import { uuid } from '../../lib/ids';
@@ -24,27 +31,63 @@ export function PalaceListScreen() {
 
   const [sheetOpen, setSheetOpen] = useState(false);
   const [name, setName] = useState('');
-  const [template, setTemplate] = useState<'home' | 'blank'>('home');
+  const [template, setTemplate] = useState<'home' | 'blank' | 'suggest'>('home');
+  const [prompt, setPrompt] = useState('');
+  const [creating, setCreating] = useState(false);
+  const [aiAvailable, setAiAvailable] = useState(false);
+  const [aiEnabled, setAiEnabled] = useState(() => isAiOptedIn());
+
+  useEffect(() => {
+    void getAiStatus().then((s) => setAiAvailable(s.configured));
+  }, []);
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
-    const cleaned = name.trim() || (template === 'home' ? 'Home' : 'New palace');
     const palaceId = uuid();
-    if (template === 'home') {
-      const tpl = buildHomeTemplate(palaceId);
-      await createPalace.mutateAsync({
-        palace: { id: palaceId, name: cleaned, description: 'Six rooms in walking order' },
-        nodes: tpl.nodes,
-        edges: tpl.edges,
+    setCreating(true);
+    try {
+      if (template === 'suggest') {
+        const cleanedPrompt = prompt.trim();
+        if (!cleanedPrompt) {
+          showToast({ message: 'Describe a place first, e.g. my morning walk.' });
+          return;
+        }
+        const suggestion = await suggestPalace(cleanedPrompt);
+        const built = buildPalaceFromSuggestion(palaceId, suggestion);
+        await createPalace.mutateAsync({
+          palace: {
+            id: palaceId,
+            name: name.trim() || suggestion.name,
+            description: cleanedPrompt,
+          },
+          nodes: built.nodes,
+          edges: built.edges,
+        });
+      } else if (template === 'home') {
+        const cleaned = name.trim() || 'Home';
+        const tpl = buildHomeTemplate(palaceId);
+        await createPalace.mutateAsync({
+          palace: { id: palaceId, name: cleaned, description: 'Six rooms in walking order' },
+          nodes: tpl.nodes,
+          edges: tpl.edges,
+        });
+      } else {
+        const cleaned = name.trim() || 'New palace';
+        await createPalace.mutateAsync({
+          palace: { id: palaceId, name: cleaned, description: null },
+        });
+      }
+      setSheetOpen(false);
+      setName('');
+      setPrompt('');
+      navigate(`/palaces/${palaceId}`);
+    } catch (err) {
+      showToast({
+        message: err instanceof Error ? err.message : 'Could not create palace.',
       });
-    } else {
-      await createPalace.mutateAsync({
-        palace: { id: palaceId, name: cleaned, description: null },
-      });
+    } finally {
+      setCreating(false);
     }
-    setSheetOpen(false);
-    setName('');
-    navigate(`/palaces/${palaceId}`);
   };
 
   const handleDelete = async (id: string, palaceName: string) => {
@@ -141,7 +184,7 @@ export function PalaceListScreen() {
         open={sheetOpen}
         onClose={() => setSheetOpen(false)}
         title="New palace"
-        maxWidthClass="max-w-[480px]"
+        maxWidthClass="max-w-[500px]"
       >
         <form onSubmit={handleCreate} className="space-y-4">
           <label className="block space-y-1">
@@ -151,14 +194,20 @@ export function PalaceListScreen() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               autoFocus
-              placeholder={template === 'home' ? 'Home' : 'My walk'}
+              placeholder={
+                template === 'home'
+                  ? 'Home'
+                  : template === 'suggest'
+                    ? 'Optional name'
+                    : 'My walk'
+              }
               className="min-h-[48px] w-full rounded-[4px] border border-[var(--ink)] bg-[var(--paper)] px-3 text-[1rem] text-[var(--ink)]"
             />
           </label>
 
           <fieldset className="space-y-2 border-0 p-0">
             <legend className="text-[0.95rem] font-medium text-[var(--ink)]">Starting layout</legend>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <div className={`grid grid-cols-1 gap-2 ${aiAvailable ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
               <button
                 type="button"
                 onClick={() => setTemplate('home')}
@@ -171,7 +220,7 @@ export function PalaceListScreen() {
               >
                 <div className="font-semibold text-[var(--ink)]">Home template</div>
                 <div className="text-[0.85rem] text-[var(--ink-muted)]">
-                  6 rooms connected in order
+                  6 rooms in order
                 </div>
               </button>
               <button
@@ -189,15 +238,68 @@ export function PalaceListScreen() {
                   Add your own places
                 </div>
               </button>
+              {aiAvailable ? (
+                <button
+                  type="button"
+                  onClick={() => setTemplate('suggest')}
+                  aria-pressed={template === 'suggest'}
+                  className={`min-h-[64px] rounded-[8px] border p-3 text-left cursor-pointer ${
+                    template === 'suggest'
+                      ? 'border-2 border-[var(--accent)] bg-[var(--paper)]'
+                      : 'border-[var(--rule)] bg-[var(--surface)]'
+                  }`}
+                >
+                  <div className="font-semibold text-[var(--ink)]">Describe a place</div>
+                  <div className="text-[0.85rem] text-[var(--ink-muted)]">
+                    Draft rooms with Groq
+                  </div>
+                </button>
+              ) : null}
             </div>
           </fieldset>
+
+          {template === 'suggest' ? (
+            !aiEnabled ? (
+              <div className="space-y-2 rounded-[6px] border border-[var(--rule)] bg-[var(--paper)] p-3.5">
+                <p className="m-0 text-[0.9rem] text-[var(--ink)]">
+                  This sends only the short place description you type below to Groq to draft room labels.
+                </p>
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    setAiOptedIn(true);
+                    setAiEnabled(true);
+                  }}
+                >
+                  Turn on suggestions
+                </Button>
+              </div>
+            ) : (
+              <label className="block space-y-1">
+                <span className="text-[0.95rem] font-medium text-[var(--ink)]">
+                  Describe the route or rooms
+                </span>
+                <textarea
+                  value={prompt}
+                  onChange={(e) => setPrompt(e.target.value)}
+                  rows={3}
+                  placeholder="e.g. My morning walk from the front gate to the pharmacy"
+                  className="w-full rounded-[4px] border border-[var(--ink)] bg-[var(--paper)] px-3 py-2 text-[1rem] text-[var(--ink)]"
+                />
+              </label>
+            )
+          ) : null}
 
           <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={() => setSheetOpen(false)}>
               Cancel
             </Button>
-            <Button type="submit" variant="primary">
-              Create palace
+            <Button
+              type="submit"
+              variant="primary"
+              disabled={creating || (template === 'suggest' && !aiEnabled)}
+            >
+              {creating ? 'Creating…' : 'Create palace'}
             </Button>
           </div>
         </form>

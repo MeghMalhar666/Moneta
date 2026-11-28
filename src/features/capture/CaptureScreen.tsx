@@ -15,6 +15,7 @@ import { saveCurrentDraft } from './saveEntry';
 import { TagChips } from './TagChips';
 import { useDraftStore } from './useDraft';
 import { useReminderStore } from './useReminder';
+import { WhisperMic } from './WhisperMic';
 
 export function CaptureScreen() {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -161,6 +162,31 @@ export function CaptureScreen() {
         >
           Add photo{draft.photos.length > 0 ? ` (${draft.photos.length}/6)` : ''}
         </Button>
+
+        <WhisperMic
+          onTranscript={(spoken, shouldAutoSave) => {
+            const current = textareaRef.current?.value ?? draft.text;
+            const next = spoken
+              ? current
+                ? `${current.trimEnd()} ${spoken}`
+                : spoken
+              : current;
+            if (textareaRef.current) {
+              textareaRef.current.value = next;
+            }
+            setText(next);
+            if (shouldAutoSave && next.trim().length > 0) {
+              void saveCurrentDraft({
+                rawTextFromRef: next,
+                queryClient,
+                existingTags: tags,
+                onAfterSave: refocusBox,
+              });
+            } else {
+              refocusBox();
+            }
+          }}
+        />
 
         {showFallbackMic ? (
           <FallbackMic

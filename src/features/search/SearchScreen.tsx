@@ -1,10 +1,21 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { MessageSquareText } from 'lucide-react';
+import { Button } from '../../components/Button';
+import {
+  askNotes,
+  getAiStatus,
+  isAiOptedIn,
+  setAiOptedIn,
+  type AskResult,
+} from '../../lib/ai';
+import { dataAdapter } from '../../lib/data';
 import { formatShortDate, formatTime } from '../../lib/dates';
 import { resolveInkColor } from '../../lib/palette';
 import { useSearchEntries } from '../../lib/queries/entries';
 import { useTags } from '../../lib/queries/tags';
 import { useThemeMode } from '../../lib/useThemeMode';
+import type { Entry } from '../../types/moneta';
 
 function HighlightText({ text, query }: { text: string; query: string }) {
   const q = query.trim();
@@ -37,6 +48,18 @@ export function SearchScreen() {
   const [from, setFrom] = useState(searchParams.get('from') ?? '');
   const [to, setTo] = useState(searchParams.get('to') ?? '');
 
+  const [aiAvailable, setAiAvailable] = useState(false);
+  const [aiEnabled, setAiEnabled] = useState(() => isAiOptedIn());
+  const [question, setQuestion] = useState('');
+  const [asking, setAsking] = useState(false);
+  const [askError, setAskError] = useState<string | null>(null);
+  const [askResult, setAskResult] = useState<AskResult | null>(null);
+  const [candidateMap, setCandidateMap] = useState<Map<string, Entry>>(new Map());
+
+  useEffect(() => {
+    void getAiStatus().then((s) => setAiAvailable(s.configured));
+  }, []);
+
   useEffect(() => {
     const timer = window.setTimeout(() => {
       setDebouncedQ(q);
@@ -57,6 +80,41 @@ export function SearchScreen() {
     to: to || undefined,
   });
 
+  const handleAsk = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = question.trim();
+    if (!cleaned) return;
+    setAsking(true);
+    setAskError(null);
+    try {
+      const words = cleaned
+        .toLowerCase()
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .split(/\s+/)
+        .filter((w) => w.length >= 3)
+        .slice(0, 5);
+
+      const candidateBuckets = await Promise.all([
+        ...words.map((w) => dataAdapter.searchEntries({ q: w, limit: 15 })),
+        dataAdapter.getRecentEntries(25),
+      ]);
+      const deduped = new Map<string, Entry>();
+      for (const bucket of candidateBuckets) {
+        for (const entry of bucket) {
+          deduped.set(entry.id, entry);
+        }
+      }
+      const candidates = Array.from(deduped.values()).slice(0, 30);
+      setCandidateMap(deduped);
+      const res = await askNotes(cleaned, candidates);
+      setAskResult(res);
+    } catch (err) {
+      setAskError(err instanceof Error ? err.message : 'Unable to answer right now.');
+    } finally {
+      setAsking(false);
+    }
+  };
+
   const hasFilter = Boolean(debouncedQ.trim() || tagId || from || to);
 
   return (
@@ -66,6 +124,85 @@ export function SearchScreen() {
           Search notes
         </h1>
       </header>
+
+      {aiAvailable ? (
+        <div className="space-y-3 rounded-[8px] border border-[var(--rule)] bg-[var(--surface)] p-4">
+          <div className="flex items-center gap-2">
+            <MessageSquareText size={20} strokeWidth={1.75} className="text-[var(--accent)]" aria-hidden="true" />
+            <h2 className="font-serif-display m-0 text-[1.2rem] font-semibold text-[var(--ink)]">
+              Ask a question about your notes
+            </h2>
+          </div>
+
+          {!aiEnabled ? (
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="m-0 flex-1 min-w-[220px] text-[0.95rem] text-[var(--ink-muted)]">
+                Optional helper: sends only matching notes to Groq to answer from your recordings with links back to the day.
+              </p>
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setAiOptedIn(true);
+                  setAiEnabled(true);
+                }}
+              >
+                Turn on Q&amp;A
+              </Button>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              <form onSubmit={handleAsk} className="flex flex-wrap gap-2">
+                <input
+                  type="text"
+                  value={question}
+                  onChange={(e) => setQuestion(e.target.value)}
+                  placeholder="Ask e.g. Where did I put my keys?"
+                  aria-label="Question about your notes"
+                  className="min-h-[48px] flex-1 min-w-[200px] rounded-[4px] border border-[var(--ink)] bg-[var(--paper)] px-3.5 text-[1rem] text-[var(--ink)]"
+                />
+                <Button type="submit" variant="primary" disabled={asking}>
+                  {asking ? 'Checking…' : 'Ask'}
+                </Button>
+              </form>
+
+              {askError ? (
+                <p className="m-0 text-[0.95rem] text-[var(--danger)]">{askError}</p>
+              ) : null}
+
+              {askResult ? (
+                <div className="space-y-2 rounded-[6px] border border-[var(--ink)] bg-[var(--paper)] p-3.5">
+                  <p className="m-0 text-[1rem] font-medium text-[var(--ink)]">
+                    {askResult.answer}
+                  </p>
+                  {askResult.citedEntryIds.length > 0 ? (
+                    <div className="space-y-1.5 border-t border-[var(--rule)] pt-2">
+                      <div className="text-[0.82rem] font-semibold uppercase tracking-[0.05em] text-[var(--ink-muted)]">
+                        From your notes
+                      </div>
+                      {askResult.citedEntryIds.map((id) => {
+                        const entry = candidateMap.get(id);
+                        if (!entry) return null;
+                        return (
+                          <Link
+                            key={id}
+                            to={`/day/${entry.entry_date}?highlight=${entry.id}`}
+                            className="block rounded-[4px] border border-[var(--rule)] bg-[var(--surface)] px-3 py-2 text-[0.9rem] text-[var(--ink)] no-underline hover:border-[var(--ink)]"
+                          >
+                            <span className="font-semibold tabular-nums">
+                              {formatShortDate(entry.entry_date)} · {formatTime(entry.started_at)}
+                            </span>{' '}
+                            — {entry.text}
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  ) : null}
+                </div>
+              ) : null}
+            </div>
+          )}
+        </div>
+      ) : null}
 
       <div className="space-y-3 rounded-[8px] border border-[var(--rule)] bg-[var(--surface)] p-4">
         <label className="block space-y-1">

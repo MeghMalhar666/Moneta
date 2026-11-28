@@ -1,11 +1,12 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import { Bell, Database, HelpCircle, Volume2 } from 'lucide-react';
+import { Bell, Database, HelpCircle, Mic, Volume2 } from 'lucide-react';
 import { Button } from '../../components/Button';
 import { Sheet } from '../../components/Sheet';
 import { Stepper } from '../../components/Stepper';
 import { showToast } from '../../components/Toast';
+import { getAiStatus, isAiOptedIn, setAiOptedIn, type AiStatus } from '../../lib/ai';
 import { dataAdapter } from '../../lib/data';
 import { buildDemoSeed } from '../../lib/demoData';
 import { playSoftChime, unlockAudio } from '../../lib/notify';
@@ -32,6 +33,16 @@ export function SettingsScreen() {
   const [upgradeEmail, setUpgradeEmail] = useState('');
   const [confirmDemoOpen, setConfirmDemoOpen] = useState(false);
   const [seeding, setSeeding] = useState(false);
+  const [aiStatus, setAiStatus] = useState<AiStatus>({
+    configured: false,
+    whisperModel: '',
+    chatModel: '',
+  });
+  const [aiEnabled, setAiEnabled] = useState(() => isAiOptedIn());
+
+  useEffect(() => {
+    void getAiStatus().then(setAiStatus);
+  }, []);
 
   if (!settings) {
     return <p className="p-6 text-[1rem] text-[var(--ink-muted)]">Loading settings…</p>;
@@ -248,6 +259,40 @@ export function SettingsScreen() {
             );
           })}
         </div>
+      </div>
+
+      {/* Groq Whisper & Reading Helpers */}
+      <div className="space-y-3 rounded-[8px] border border-[var(--rule)] bg-[var(--surface)] p-5">
+        <div className="flex items-center gap-2">
+          <Mic size={20} strokeWidth={1.75} className="text-[var(--accent)]" aria-hidden="true" />
+          <h2 className="font-serif-display m-0 text-[1.333rem] font-semibold text-[var(--ink)]">
+            Groq Whisper &amp; reading helpers
+          </h2>
+        </div>
+        <p className="m-0 text-[0.95rem] text-[var(--ink)]">
+          {aiStatus.configured
+            ? `In-app voice transcription is ready (${aiStatus.whisperModel}). Audio is sent to Groq only when you tap Speak note.`
+            : 'In-app Groq voice transcription is not configured on this server.'}
+        </p>
+        {aiStatus.configured ? (
+          <label className="flex min-h-[48px] items-center justify-between gap-4 border-t border-[var(--rule)] pt-3 cursor-pointer">
+            <div>
+              <div className="font-medium text-[1rem]">Enable note Q&amp;A &amp; palace suggestions</div>
+              <div className="text-[0.89rem] text-[var(--ink-muted)]">
+                Optional ({aiStatus.chatModel}). Sends only the notes you search or prompt you type to Groq.
+              </div>
+            </div>
+            <input
+              type="checkbox"
+              checked={aiEnabled}
+              onChange={(e) => {
+                setAiOptedIn(e.target.checked);
+                setAiEnabled(e.target.checked);
+              }}
+              className="h-6 w-6 accent-[var(--accent)] cursor-pointer"
+            />
+          </label>
+        ) : null}
       </div>
 
       {/* Wispr Flow & Onboarding */}
