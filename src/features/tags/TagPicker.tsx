@@ -56,17 +56,16 @@ export function TagPicker({ selectedTagIds, onChange }: TagPickerProps) {
               type="button"
               onClick={() => toggle(tag.id)}
               aria-pressed={selected}
-              style={{ borderLeftWidth: '4px', borderLeftColor: ink }}
-              className={`min-h-[48px] inline-flex items-center gap-2 rounded-[4px] border px-3 py-1.5 text-[0.95rem] cursor-pointer ${
+              className={`inline-flex items-center gap-2 rounded-md border px-3 py-1.5 text-[0.88rem] font-medium cursor-pointer transition-all ${
                 selected
-                  ? 'border-[var(--ink)] bg-[var(--paper)] font-semibold text-[var(--ink)]'
-                  : 'border-[var(--rule)] bg-[var(--surface)] text-[var(--ink)]'
+                  ? 'border-[#AEAC78] bg-[#EAEAC8] text-[#3D4428] font-semibold shadow-2xs'
+                  : 'border-[var(--rule)] bg-[var(--paper)] text-[var(--ink)] hover:border-[var(--rule-dark)]'
               }`}
             >
               {selected ? (
-                <Check size={16} strokeWidth={2.25} className="text-[var(--accent)]" aria-hidden="true" />
+                <Check size={14} strokeWidth={2.5} className="text-[#3D4428]" aria-hidden="true" />
               ) : (
-                <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: ink }} aria-hidden="true" />
+                <span className="h-2 w-2 rounded-full" style={{ backgroundColor: ink }} aria-hidden="true" />
               )}
               <span>{tag.name}</span>
             </button>
@@ -74,22 +73,22 @@ export function TagPicker({ selectedTagIds, onChange }: TagPickerProps) {
         })}
       </div>
 
-      <form onSubmit={handleCreate} className="flex flex-wrap gap-2">
+      <form onSubmit={handleCreate} className="flex gap-2 max-w-[360px] pt-1">
         <input
           type="text"
           value={newName}
           onChange={(e) => setNewName(e.target.value)}
           maxLength={30}
-          placeholder="New tag name"
+          placeholder="New tag name…"
           aria-label="New tag name"
-          className="min-h-[48px] flex-1 min-w-[160px] rounded-[4px] border border-[var(--ink)] bg-[var(--surface)] px-3 text-[1rem] text-[var(--ink)]"
+          className="h-9 flex-1 rounded-md border border-[var(--rule)] bg-[var(--paper)] px-3 text-[0.88rem] text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
         />
         <button
           type="submit"
-          className="min-h-[48px] inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--ink)] bg-[var(--paper)] px-4 font-medium text-[var(--ink)] cursor-pointer hover:bg-[var(--rule)]"
+          className="h-9 inline-flex items-center gap-1.5 rounded-md border border-[var(--rule)] bg-[var(--surface)] px-3 text-[0.85rem] font-medium text-[var(--ink)] cursor-pointer hover:border-[var(--ink)] transition-colors"
         >
-          <Plus size={18} strokeWidth={1.75} aria-hidden="true" />
-          <span>Add tag</span>
+          <Plus size={15} strokeWidth={2} aria-hidden="true" />
+          <span>Add</span>
         </button>
       </form>
     </div>

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Trash2, X } from 'lucide-react';
+import { Link2, Trash2, X } from 'lucide-react';
 import { Button } from '../../components/Button';
 import { formatShortDate, formatTime } from '../../lib/dates';
 import { PALACE_NODE_COLORS } from '../../lib/palette';
@@ -8,7 +8,7 @@ import { useThemeMode } from '../../lib/useThemeMode';
 import type { NodeEntryLink, PalaceNode } from '../../types/moneta';
 import { LinkEntryDialog } from './LinkEntryDialog';
 
-interface NodePanelProps {
+export interface NodePanelProps {
   node: PalaceNode | null;
   links: NodeEntryLink[];
   onClose: () => void;
@@ -21,30 +21,12 @@ interface NodePanelProps {
   onDeleteNode: (node: PalaceNode) => Promise<void>;
   onLinkEntry: (entryId: string) => Promise<void>;
   onUnlinkEntry: (entryId: string) => Promise<void>;
+  isMobileDrawer?: boolean;
 }
 
-export function NodePanel({
-  node,
-  links,
-  onClose,
-  onSaveNode,
-  onDeleteNode,
-  onLinkEntry,
-  onUnlinkEntry,
-}: NodePanelProps) {
-  if (!node) return null;
-  return (
-    <NodePanelInner
-      key={node.id}
-      node={node}
-      links={links}
-      onClose={onClose}
-      onSaveNode={onSaveNode}
-      onDeleteNode={onDeleteNode}
-      onLinkEntry={onLinkEntry}
-      onUnlinkEntry={onUnlinkEntry}
-    />
-  );
+export function NodePanel(props: NodePanelProps) {
+  if (!props.node) return null;
+  return <NodePanelInner key={props.node.id} {...props} node={props.node} />;
 }
 
 function NodePanelInner({
@@ -55,6 +37,7 @@ function NodePanelInner({
   onDeleteNode,
   onLinkEntry,
   onUnlinkEntry,
+  isMobileDrawer = false,
 }: {
   node: PalaceNode;
   links: NodeEntryLink[];
@@ -63,6 +46,7 @@ function NodePanelInner({
   onDeleteNode: NodePanelProps['onDeleteNode'];
   onLinkEntry: NodePanelProps['onLinkEntry'];
   onUnlinkEntry: NodePanelProps['onUnlinkEntry'];
+  isMobileDrawer?: boolean;
 }) {
   const isDark = useThemeMode();
   const [label, setLabel] = useState(node.label);
@@ -99,13 +83,11 @@ function NodePanelInner({
 
   const linkedIds = new Set(links.map((l) => l.entry_id));
 
-  return (
-    <aside
-      aria-label="Place details"
-      className="fixed inset-x-0 bottom-0 z-40 max-h-[78dvh] overflow-y-auto rounded-t-[8px] border-t-2 border-[var(--ink)] bg-[var(--surface)] p-5 md:inset-y-0 md:left-auto md:right-0 md:top-0 md:max-h-none md:w-[380px] md:rounded-none md:border-l-2 md:border-t-0"
-    >
-      <div className="mb-4 flex items-center justify-between gap-2 border-b border-[var(--rule)] pb-3">
-        <h2 className="font-serif-display m-0 text-[1.333rem] font-semibold text-[var(--ink)]">
+  const content = (
+    <div className="flex flex-col h-full p-5 space-y-4 text-[var(--ink)]">
+      {/* Header */}
+      <div className="flex items-center justify-between gap-2 border-b border-[var(--rule)] pb-3">
+        <h2 className="font-serif-display m-0 text-[1.2rem] font-semibold text-[var(--ink)]">
           Place details
         </h2>
         <button
@@ -114,52 +96,56 @@ function NodePanelInner({
             persistNow();
             onClose();
           }}
-          className="min-h-[48px] inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] px-3 text-[0.9rem] font-medium text-[var(--ink)] cursor-pointer hover:border-[var(--ink)]"
+          aria-label="Close panel"
+          className="h-8 w-8 inline-flex items-center justify-center rounded-md text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--paper)] transition-colors cursor-pointer"
         >
-          <X size={18} strokeWidth={1.75} aria-hidden="true" />
-          <span>Close</span>
+          <X size={16} strokeWidth={2} aria-hidden="true" />
         </button>
       </div>
 
-      <div className="space-y-4">
+      <div className="flex-1 overflow-y-auto space-y-4 pr-1">
+        {/* 1. Place name */}
         <label className="block space-y-1">
-          <span className="text-[0.95rem] font-medium text-[var(--ink)]">Place name</span>
+          <span className="text-[0.85rem] font-medium text-[var(--ink)]">Place name</span>
           <input
             type="text"
             value={label}
             onChange={(e) => setLabel(e.target.value)}
             onBlur={persistNow}
-            className="min-h-[48px] w-full rounded-[4px] border border-[var(--ink)] bg-[var(--paper)] px-3 text-[1rem] text-[var(--ink)]"
+            className="h-9 w-full rounded-md border border-[var(--rule)] bg-[var(--paper)] px-3 text-[0.92rem] text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none transition-colors"
           />
         </label>
 
+        {/* 2. What to remember here */}
         <label className="block space-y-1">
-          <span className="text-[0.95rem] font-medium text-[var(--ink)]">What to remember here</span>
+          <span className="text-[0.85rem] font-medium text-[var(--ink)]">What to remember here</span>
           <textarea
             value={note}
             onChange={(e) => setNote(e.target.value)}
             onBlur={persistNow}
-            rows={4}
-            placeholder="Speak or type what belongs in this place…"
-            className="w-full rounded-[4px] border border-[var(--ink)] bg-[var(--paper)] px-3 py-2.5 text-[1rem] text-[var(--ink)]"
+            rows={3}
+            placeholder="What belongs in this spatial anchor?…"
+            className="w-full rounded-md border border-[var(--rule)] bg-[var(--paper)] p-2.5 text-[0.92rem] text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none transition-colors resize-y"
           />
         </label>
 
+        {/* 3. Walk order */}
         <label className="block space-y-1">
-          <span className="text-[0.95rem] font-medium text-[var(--ink)]">Walk order</span>
+          <span className="text-[0.85rem] font-medium text-[var(--ink)]">Walk order</span>
           <input
             type="number"
             min={1}
             value={sequenceStr}
             onChange={(e) => setSequenceStr(e.target.value)}
             onBlur={persistNow}
-            placeholder="Optional number"
-            className="min-h-[48px] w-36 rounded-[4px] border border-[var(--ink)] bg-[var(--paper)] px-3 text-[1rem] text-[var(--ink)] tabular-nums"
+            placeholder="Step number"
+            className="h-9 w-32 rounded-md border border-[var(--rule)] bg-[var(--paper)] px-3 text-[0.92rem] text-[var(--ink)] tabular-nums focus:border-[var(--accent)] focus:outline-none"
           />
         </label>
 
+        {/* 4. Colour selection */}
         <div className="space-y-1.5">
-          <span className="block text-[0.95rem] font-medium text-[var(--ink)]">Colour</span>
+          <span className="block text-[0.85rem] font-medium text-[var(--ink)]">Colour accent</span>
           <div className="grid grid-cols-2 gap-2">
             {PALACE_NODE_COLORS.map((c) => {
               const active = color?.toLowerCase() === c.light.toLowerCase();
@@ -168,14 +154,14 @@ function NodePanelInner({
                   key={c.id}
                   type="button"
                   onClick={() => setColor(c.light)}
-                  className={`min-h-[48px] flex items-center gap-2 rounded-[4px] border px-2.5 text-[0.85rem] cursor-pointer ${
+                  className={`h-9 flex items-center gap-2 rounded-md border px-2.5 text-[0.82rem] cursor-pointer transition-all ${
                     active
-                      ? 'border-[var(--ink)] bg-[var(--paper)] font-semibold'
-                      : 'border-[var(--rule)] bg-[var(--surface)]'
+                      ? 'border-[var(--accent)] bg-[var(--accent-bg)] font-semibold text-[var(--accent)]'
+                      : 'border-[var(--rule)] bg-[var(--paper)] text-[var(--ink)] hover:border-[var(--rule-dark)]'
                   }`}
                 >
                   <span
-                    className="h-3.5 w-3.5 rounded-[2px] shrink-0"
+                    className="h-3 w-3 rounded-full shrink-0"
                     style={{ backgroundColor: isDark ? c.dark : c.light }}
                     aria-hidden="true"
                   />
@@ -186,21 +172,25 @@ function NodePanelInner({
           </div>
         </div>
 
-        <div className="space-y-2 border-t border-[var(--rule)] pt-4">
+        {/* 5. Linked notes */}
+        <div className="space-y-2 border-t border-[var(--rule)] pt-3">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="m-0 text-[1rem] font-semibold text-[var(--ink)]">Linked notes</h3>
+            <h3 className="m-0 text-[0.88rem] font-semibold text-[var(--ink)]">
+              Linked notes ({links.length})
+            </h3>
             <button
               type="button"
               onClick={() => setLinkDialogOpen(true)}
-              className="min-h-[48px] inline-flex items-center gap-1.5 text-[var(--ink)] underline underline-offset-4 hover:text-[var(--accent)]"
+              className="inline-flex items-center gap-1 text-[0.82rem] font-semibold text-[var(--accent)] hover:underline cursor-pointer"
             >
-              Link note
+              <Link2 size={13} />
+              <span>Link note</span>
             </button>
           </div>
 
           {links.length === 0 ? (
-            <p className="m-0 text-[0.9rem] text-[var(--ink-muted)]">
-              No notes linked to this place yet.
+            <p className="m-0 text-[0.82rem] text-[var(--ink-muted)] italic">
+              No notes linked to this room yet.
             </p>
           ) : (
             <ul className="m-0 list-none space-y-2 p-0">
@@ -209,23 +199,23 @@ function NodePanelInner({
                 return (
                   <li
                     key={link.entry_id}
-                    className="flex items-start justify-between gap-2 rounded-[6px] border border-[var(--rule)] bg-[var(--paper)] p-3"
+                    className="flex items-start justify-between gap-2 rounded-md border border-[var(--rule)] bg-[var(--paper)] p-2.5 text-[0.85rem]"
                   >
                     <Link
                       to={`/day/${link.entry.entry_date}?highlight=${link.entry.id}`}
-                      className="min-w-0 flex-1 text-[var(--ink)] no-underline"
+                      className="min-w-0 flex-1 text-[var(--ink)] no-underline hover:text-[var(--accent)] transition-colors"
                     >
-                      <div className="text-[0.82rem] text-[var(--ink-muted)] tabular-nums">
+                      <div className="text-[0.75rem] text-[var(--ink-muted)] tabular-nums">
                         {formatShortDate(link.entry.entry_date)} · {formatTime(link.entry.started_at)}
                       </div>
-                      <div className="line-clamp-2 text-[0.95rem] font-medium underline-offset-2 hover:underline">
+                      <div className="line-clamp-2 font-medium mt-0.5">
                         {link.entry.text || 'Photo note'}
                       </div>
                     </Link>
                     <button
                       type="button"
                       onClick={() => void onUnlinkEntry(link.entry_id)}
-                      className="min-h-[48px] shrink-0 inline-flex items-center gap-1 text-[var(--ink)] underline underline-offset-4 hover:text-[var(--accent)]"
+                      className="text-[0.78rem] text-[var(--ink-muted)] hover:text-[var(--danger)] cursor-pointer underline shrink-0 ml-1"
                     >
                       Unlink
                     </button>
@@ -236,11 +226,13 @@ function NodePanelInner({
           )}
         </div>
 
-        <div className="border-t border-[var(--rule)] pt-4">
+        {/* 6. Delete place */}
+        <div className="border-t border-[var(--rule)] pt-3">
           <Button
             variant="danger"
+            size="sm"
             className="w-full"
-            icon={<Trash2 size={18} strokeWidth={1.75} />}
+            icon={<Trash2 size={15} />}
             onClick={() => void onDeleteNode(node)}
           >
             Delete place
@@ -257,6 +249,16 @@ function NodePanelInner({
           setLinkDialogOpen(false);
         }}
       />
-    </aside>
+    </div>
   );
+
+  if (isMobileDrawer) {
+    return (
+      <div className="fixed inset-x-0 bottom-0 z-40 max-h-[75dvh] overflow-y-auto rounded-t-xl border-t border-[var(--rule)] bg-[var(--surface)] shadow-2xl">
+        {content}
+      </div>
+    );
+  }
+
+  return <aside aria-label="Place details" className="h-full flex flex-col">{content}</aside>;
 }

@@ -1,68 +1,153 @@
-@import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Newsreader:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&display=swap');
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Instrument Sans", system-ui, sans-serif;
-  --font-serif: "Newsreader", Georgia, serif;
-  --radius-xs: 2px;
-  --radius-sm: 2px;
-  --radius-md: 2px;
-  --radius-lg: 2px;
-  --radius-xl: 2px;
-  --radius-2xl: 2px;
-  --radius-3xl: 2px;
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: "Lora", "Newsreader", Georgia, serif;
+  --radius-xs: 3px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
 }
 
 @theme inline {
   --color-paper: var(--paper);
   --color-surface: var(--surface);
+  --color-paper-darker: var(--paper-darker);
   --color-ink: var(--ink);
+  --color-ink-secondary: var(--ink-secondary);
   --color-ink-muted: var(--ink-muted);
   --color-rule: var(--rule);
+  --color-rule-dark: var(--rule-dark);
   --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-bg: var(--accent-bg);
   --color-accent-ink: var(--accent-ink);
+  --color-olive: var(--olive);
+  --color-yellow: var(--yellow);
   --color-moss: var(--moss);
   --color-alert-bg: var(--alert-bg);
   --color-alert-ink: var(--alert-ink);
   --color-danger: var(--danger);
+  --color-danger-bg: var(--danger-bg);
 }
 
 :root {
-  --text-base: 18px;
-  --paper: #f2ede4;
-  --surface: #f7f3eb;
-  --ink: #1c1a17;
-  --ink-muted: #5c564d;
-  --rule: #d9d2c5;
-  --accent: #a84632;
-  --accent-ink: #f2ede4;
-  --moss: #4a6b43;
-  --alert-bg: #a84632;
-  --alert-ink: #f2ede4;
-  --danger: #b3261e;
+  --text-base: 17px;
 
-  --tag-1: #D05B41;
-  --tag-2: #5F8A58;
-  --tag-3: #5383B5;
-  --tag-4: #A37828;
-  --tag-5: #A96C97;
-  --tag-6: #418E8C;
-  --tag-7: #878175;
-  --tag-8: #C76739;
+  /* Theme Palette from Reference Image */
+  /* Warm beige background */
+  --paper: #FCF0DA;
+  --surface: #FFF9EE;
+  --surface-hover: #F8EACF;
+  --paper-darker: #F3E2C4;
+
+  /* Dark Charcoal for text & primary controls */
+  --ink: #4C4541;
+  --ink-primary: #38322F;
+  --ink-secondary: #685F59;
+  --ink-muted: #857B74;
+
+  /* Dividers & Borders */
+  --rule: #E5D5BA;
+  --rule-dark: #D4C1A3;
+  --rule-faint: rgba(212, 193, 163, 0.6);
+
+  /* Functional Charcoal Primary Accent */
+  --accent: #4C4541;
+  --accent-hover: #36302D;
+  --accent-bg: #EFE4CF;
+  --accent-ink: #FCF0DA;
+
+  /* Reference Image Secondary Accents */
+  --olive: #AEAC78;
+  --olive-hover: #9D9A66;
+  --olive-bg: #F4F3E4;
+  --olive-ink: #3D4428;
+
+  --yellow: #F2C46A;
+  --yellow-hover: #E3B455;
+  --yellow-bg: #FDF4E1;
+  --yellow-ink: #543E11;
+
+  /* Functional Accents */
+  --moss: #AEAC78;
+  --alert-bg: #F2C46A;
+  --alert-ink: #38322F;
+  --danger: #BA4336;
+  --danger-bg: #FCEBE8;
+
+  /* Palette Accents */
+  --sage: #AEAC78;
+  --dusty-blue: #7E99A8;
+  --ochre: #F2C46A;
+  --plum: #9E7B8A;
+
+  /* Tags Palette based on Theme */
+  --tag-1: #4C4541;
+  --tag-2: #AEAC78;
+  --tag-3: #F2C46A;
+  --tag-4: #8B8958;
+  --tag-5: #D4A346;
+  --tag-6: #7E99A8;
+  --tag-7: #9E7B8A;
+  --tag-8: #6E665F;
+
+  /* Shadows - Minimal & Paper-like */
+  --paper-shadow-sm: 0 1px 2px rgba(76, 69, 65, 0.05), 0 1px 3px rgba(76, 69, 65, 0.03);
+  --paper-shadow: 0 2px 4px rgba(76, 69, 65, 0.06), 0 6px 14px rgba(76, 69, 65, 0.04);
+  --paper-shadow-lg: 0 6px 16px rgba(76, 69, 65, 0.08), 0 16px 28px rgba(76, 69, 65, 0.05);
+
+  /* Transitions */
+  --transition-fast: 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-base: 200ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 :root[data-theme="dark"] {
-  --paper: #171513;
-  --surface: #1e1b18;
-  --ink: #ece6da;
-  --ink-muted: #b3ab9c;
-  --rule: #3a362f;
-  --accent: #e08a6d;
-  --accent-ink: #171513;
-  --moss: #9DBB8F;
-  --alert-bg: #e08a6d;
-  --alert-ink: #171513;
-  --danger: #e07a6a;
+  --paper: #22201D;
+  --surface: #2C2926;
+  --surface-hover: #35322E;
+  --paper-darker: #1A1816;
+
+  --ink: #FCF0DA;
+  --ink-primary: #FFF9EE;
+  --ink-secondary: #D4CABB;
+  --ink-muted: #A39B8E;
+
+  --rule: #44403B;
+  --rule-dark: #58534D;
+  --rule-faint: rgba(68, 64, 59, 0.6);
+
+  --accent: #FCF0DA;
+  --accent-hover: #FFF9EE;
+  --accent-bg: #383430;
+  --accent-ink: #22201D;
+
+  --olive: #C5C392;
+  --olive-hover: #D7D5A8;
+  --olive-bg: #2E3025;
+  --olive-ink: #FCF0DA;
+
+  --yellow: #F5D38B;
+  --yellow-hover: #F8DE9F;
+  --yellow-bg: #383122;
+  --yellow-ink: #22201D;
+
+  --moss: #C5C392;
+  --alert-bg: #F2C46A;
+  --alert-ink: #22201D;
+  --danger: #E26D5C;
+  --danger-bg: #381D1A;
+
+  --sage: #C5C392;
+  --dusty-blue: #9BB3C2;
+  --ochre: #F5D38B;
+  --plum: #BE9BB0;
+
+  --paper-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --paper-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --paper-shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.45);
 }
 
 html {
@@ -72,6 +157,7 @@ html {
   font-family: var(--font-sans);
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 body {
@@ -81,41 +167,132 @@ body {
   color: var(--ink);
   font-size: 1rem;
   line-height: 1.55;
+  position: relative;
+  overflow-x: hidden;
 }
 
-.rounded-\[8px\] { border-radius: 2px !important; }
+/* 
+ * CRITICAL: Realistic, visible matte paper canvas texture across the entire website.
+ * Uses a double layer:
+ * 1) Multi-frequency SVG turbulence for fibrous, natural matte paper grain.
+ * 2) Ultra-light organic fiber speckle for a warm stationery feel.
+ */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.085;
+  mix-blend-mode: multiply;
+  background-image: 
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 300 300' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paperGrain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.68' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.75 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paperGrain)'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 50% 50%, rgba(252, 240, 218, 0) 0%, rgba(230, 212, 185, 0.12) 100%);
+  background-repeat: repeat, no-repeat;
+  background-size: 300px 300px, 100% 100%;
+}
 
-.font-serif-display { font-family: var(--font-serif); }
-.tabular-nums { font-variant-numeric: tabular-nums; }
+:root[data-theme="dark"] body::before {
+  opacity: 0.07;
+  mix-blend-mode: screen;
+}
 
+/* Typography utilities */
+.font-serif-display {
+  font-family: var(--font-serif);
+  letter-spacing: -0.015em;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Accessible focus ring - charcoal accent */
 *:focus-visible {
-  outline: 3px solid var(--accent);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
-.ruled-paper {
-  background: transparent;
-  line-height: 1.55;
+/* Ruled notebook line patterns on beige paper */
+.notebook-ruled {
+  background-image: repeating-linear-gradient(
+    transparent,
+    transparent 33px,
+    var(--rule-faint) 33px,
+    var(--rule-faint) 34px
+  );
+  line-height: 34px;
 }
 
+.notebook-grid {
+  background-image: 
+    linear-gradient(to right, var(--rule-faint) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--rule-faint) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Paper card styling */
+.paper-card {
+  background-color: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-md);
+  box-shadow: var(--paper-shadow-sm);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.paper-card:hover {
+  border-color: var(--rule-dark);
+}
+
+.paper-card-interactive {
+  background-color: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-md);
+  box-shadow: var(--paper-shadow-sm);
+  transition: all var(--transition-fast);
+}
+
+.paper-card-interactive:hover {
+  border-color: var(--rule-dark);
+  box-shadow: var(--paper-shadow);
+  transform: translateY(-1px);
+}
+
+/* Animations */
 @keyframes moneta-shake {
   0%, 100% { transform: translateX(0); }
   25% { transform: translateX(-4px); }
   75% { transform: translateX(4px); }
 }
-.animate-gentle-shake { animation: moneta-shake 180ms ease-out; }
+.animate-gentle-shake {
+  animation: moneta-shake 180ms ease-out;
+}
 
 @keyframes reminder-slow-pulse {
   0%, 100% { background-color: var(--alert-bg); }
-  50% { background-color: color-mix(in srgb, var(--alert-bg) 82%, var(--surface)); }
+  50% { background-color: color-mix(in srgb, var(--alert-bg) 75%, var(--surface)); }
 }
-.reminder-banner-pulse { animation: reminder-slow-pulse 2s ease-in-out infinite; }
+.reminder-banner-pulse {
+  animation: reminder-slow-pulse 2s ease-in-out infinite;
+}
 
 @keyframes sheet-slide-up {
-  from { opacity: 0; transform: translateY(8px); }
+  from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: translateY(0); }
 }
-.animate-sheet-in { animation: sheet-slide-up 170ms ease-out; }
+.animate-sheet-in {
+  animation: sheet-slide-up 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.animate-toast-in {
+  animation: toast-in 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

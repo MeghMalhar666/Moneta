@@ -94,32 +94,47 @@ export function CaptureBox({
   const showTouchHint = isTouchDevice && !focused && value.length === 0;
 
   return (
-    <div className={`relative ${shake ? 'animate-gentle-shake' : ''}`}>
-      <textarea
-        ref={textareaRef}
-        data-capture-box="true"
-        autoFocus
-        value={value}
-        onChange={(e) => onChangeText(e.target.value)}
-        onKeyDown={handleKeyDown}
-        onPaste={handlePaste}
-        onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
-        aria-label="Speak or write a note"
-        placeholder={isTouchDevice ? '' : 'Speak with Wispr Flow or type a note. Press Enter to save.'}
-        className="min-h-[40vh] w-full resize-none border-b border-[var(--rule)] bg-transparent px-5 py-4 text-[1.111rem] text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:border-b-2 focus:border-[var(--accent)]"
-      />
-      {showTouchHint ? (
-        <button
-          type="button"
-          onClick={() => textareaRef.current?.focus()}
-          className="absolute inset-0 flex items-center justify-center rounded-[4px] bg-transparent p-6 text-center cursor-pointer"
-        >
-          <span className="rounded-[8px] border border-[var(--rule)] bg-[var(--surface)] px-5 py-3 text-[1.111rem] font-medium text-[var(--ink-muted)]">
-            Tap here, then speak
-          </span>
-        </button>
-      ) : null}
+    <div
+      className={`relative rounded-xl border bg-[var(--surface)] shadow-xs transition-all duration-200 ${
+        focused
+          ? 'border-[var(--accent)] ring-1 ring-[var(--accent)]/30'
+          : 'border-[var(--rule)] hover:border-[var(--rule-dark)]'
+      } ${shake ? 'animate-gentle-shake' : ''}`}
+    >
+      {/* Notebook writing sheet */}
+      <div className="relative min-h-[260px] sm:min-h-[300px] p-5 sm:p-7 notebook-ruled">
+        <textarea
+          ref={textareaRef}
+          data-capture-box="true"
+          autoFocus
+          value={value}
+          onChange={(e) => onChangeText(e.target.value)}
+          onKeyDown={handleKeyDown}
+          onPaste={handlePaste}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          aria-label="Speak or write a note"
+          placeholder={isTouchDevice ? '' : "What's on your mind? Speak or write a note..."}
+          className="w-full h-full min-h-[220px] sm:min-h-[260px] resize-none bg-transparent p-0 text-[1.12rem] sm:text-[1.18rem] leading-[1.8] text-[var(--ink)] placeholder:text-[var(--ink-muted)]/70 placeholder:italic focus:outline-none"
+        />
+
+        {showTouchHint ? (
+          <button
+            type="button"
+            onClick={() => textareaRef.current?.focus()}
+            className="absolute inset-0 flex items-center justify-center bg-transparent p-6 text-center cursor-pointer"
+          >
+            <span className="rounded-lg border border-[var(--rule)] bg-[var(--paper)] px-5 py-3 text-[1.05rem] font-medium text-[var(--ink-secondary)] shadow-xs">
+              Tap here, then speak
+            </span>
+          </button>
+        ) : null}
+      </div>
+
+      <div className="flex items-center justify-between border-t border-[var(--rule)]/60 px-5 sm:px-7 py-2.5 text-[0.8rem] text-[var(--ink-muted)]">
+        <span>Press Enter to save</span>
+        <span className="tabular-nums">{value.length > 0 ? `${value.length} chars` : 'Wispr Flow enabled'}</span>
+      </div>
     </div>
   );
 }

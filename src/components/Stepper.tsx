@@ -15,10 +15,10 @@ export function Stepper({ label, value, min, max, step, unit = '', onChange }: S
   const inc = () => onChange(Math.min(max, value + step));
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 py-2">
+    <div className="flex flex-wrap items-center justify-between gap-3 py-3">
       <div>
-        <div className="font-medium text-[1rem] text-[var(--ink)]">{label}</div>
-        <div className="text-[0.89rem] text-[var(--ink-muted)] tabular-nums">
+        <div className="font-medium text-[0.98rem] text-[var(--ink)]">{label}</div>
+        <div className="text-[0.84rem] text-[var(--ink-muted)] tabular-nums">
           {min}–{max} {unit}
         </div>
       </div>
@@ -28,12 +28,11 @@ export function Stepper({ label, value, min, max, step, unit = '', onChange }: S
           onClick={dec}
           disabled={value <= min}
           aria-label={`Decrease ${label}`}
-          className="min-h-[48px] min-w-[48px] inline-flex items-center justify-center gap-1 rounded-[8px] border border-[var(--ink)] bg-[var(--surface)] px-3 text-[var(--ink)] font-medium cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[var(--paper)]"
+          className="h-9 w-9 inline-flex items-center justify-center rounded-md border border-[var(--rule)] bg-[var(--paper)] text-[var(--ink)] font-medium cursor-pointer transition-colors disabled:opacity-30 disabled:cursor-not-allowed hover:border-[var(--ink)] hover:bg-[var(--surface)] active:bg-[var(--paper-darker)]"
         >
-          <Minus size={20} strokeWidth={1.75} aria-hidden="true" />
-          <span className="sr-only">Less</span>
+          <Minus size={16} strokeWidth={2} aria-hidden="true" />
         </button>
-        <span className="min-w-[84px] text-center font-semibold text-[1.111rem] tabular-nums text-[var(--ink)]">
+        <span className="min-w-[72px] text-center font-semibold text-[1.05rem] tabular-nums text-[var(--ink)]">
           {value} {unit}
         </span>
         <button
@@ -41,10 +40,9 @@ export function Stepper({ label, value, min, max, step, unit = '', onChange }: S
           onClick={inc}
           disabled={value >= max}
           aria-label={`Increase ${label}`}
-          className="min-h-[48px] min-w-[48px] inline-flex items-center justify-center gap-1 rounded-[8px] border border-[var(--ink)] bg-[var(--surface)] px-3 text-[var(--ink)] font-medium cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[var(--paper)]"
+          className="h-9 w-9 inline-flex items-center justify-center rounded-md border border-[var(--rule)] bg-[var(--paper)] text-[var(--ink)] font-medium cursor-pointer transition-colors disabled:opacity-30 disabled:cursor-not-allowed hover:border-[var(--ink)] hover:bg-[var(--surface)] active:bg-[var(--paper-darker)]"
         >
-          <Plus size={20} strokeWidth={1.75} aria-hidden="true" />
-          <span className="sr-only">More</span>
+          <Plus size={16} strokeWidth={2} aria-hidden="true" />
         </button>
       </div>
     </div>

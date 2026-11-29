@@ -150,22 +150,22 @@ export function WhisperMic({ onTranscript }: WhisperMicProps) {
 
   if (recording) {
     return (
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex items-center gap-2">
         <button
           type="button"
           onClick={stopAndTranscribe}
-          className="min-h-[48px] inline-flex items-center gap-2 rounded-[8px] border-2 border-[var(--accent)] bg-[var(--paper)] px-4 text-[1rem] font-semibold text-[var(--ink)] cursor-pointer hover:bg-[var(--surface)]"
+          className="min-h-[40px] inline-flex items-center gap-2 rounded-md border border-[var(--accent)] bg-[var(--accent-bg)] px-3.5 text-[0.88rem] font-semibold text-[var(--accent)] cursor-pointer hover:bg-[var(--accent)] hover:text-[var(--accent-ink)] transition-colors shadow-xs"
         >
-          <Square size={18} strokeWidth={2} className="text-[var(--accent)]" aria-hidden="true" />
+          <Square size={14} strokeWidth={2.5} className="shrink-0" aria-hidden="true" />
           <span className="tabular-nums">Stop &amp; transcribe ({formatSeconds(elapsed)})</span>
         </button>
         <button
           type="button"
           onClick={cancelRecording}
-          className="min-h-[48px] inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--rule)] bg-[var(--surface)] px-3.5 text-[0.95rem] font-medium text-[var(--ink-muted)] cursor-pointer hover:border-[var(--ink)] hover:text-[var(--ink)]"
+          aria-label="Cancel recording"
+          className="h-10 w-10 inline-flex items-center justify-center rounded-md border border-[var(--rule)] bg-[var(--surface)] text-[var(--ink-muted)] hover:border-[var(--ink)] hover:text-[var(--ink)] cursor-pointer transition-colors"
         >
-          <X size={18} strokeWidth={1.75} aria-hidden="true" />
-          <span>Cancel</span>
+          <X size={16} strokeWidth={2} aria-hidden="true" />
         </button>
       </div>
     );
@@ -176,9 +176,9 @@ export function WhisperMic({ onTranscript }: WhisperMicProps) {
       type="button"
       disabled={transcribing}
       onClick={() => void startRecording()}
-      className="min-h-[48px] inline-flex items-center gap-2 rounded-[8px] border border-[var(--ink)] bg-[var(--surface)] px-4 text-[1rem] font-medium text-[var(--ink)] cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed hover:bg-[var(--paper)]"
+      className="min-h-[40px] inline-flex items-center gap-2 rounded-md border border-[var(--rule)] bg-[var(--surface)] px-3.5 text-[0.88rem] font-medium text-[var(--ink)] cursor-pointer shadow-xs disabled:opacity-50 disabled:cursor-not-allowed hover:border-[var(--rule-dark)] hover:bg-[var(--paper)] transition-colors"
     >
-      <Mic size={20} strokeWidth={1.75} className="text-[var(--accent)]" aria-hidden="true" />
+      <Mic size={16} strokeWidth={2} className="text-[var(--accent)]" aria-hidden="true" />
       <span>{transcribing ? 'Transcribing…' : 'Speak note'}</span>
     </button>
   );

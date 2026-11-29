@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
+import { ImagePlus, Trash2 } from 'lucide-react';
 
 import { Button } from '../../components/Button';
 import { showToast } from '../../components/Toast';
@@ -16,6 +17,13 @@ import { TagChips } from './TagChips';
 import { useDraftStore } from './useDraft';
 import { useReminderStore } from './useReminder';
 import { WhisperMic } from './WhisperMic';
+
+function getGreeting(d: Date): string {
+  const h = d.getHours();
+  if (h < 12) return 'Good morning';
+  if (h < 17) return 'Good afternoon';
+  return 'Good evening';
+}
 
 export function CaptureScreen() {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -108,42 +116,57 @@ export function CaptureScreen() {
   const hasDraft = draft.text.length > 0 || draft.photos.length > 0;
   let statusLine = '';
   if (reminderStatus === 'Alerting') {
-    statusLine = "Unsaved note — say 'press enter' or tap Save";
+    statusLine = "Unsaved note — say 'press enter' or tap Save note";
   } else if (hasDraft) {
-    statusLine = 'Draft saved on this device';
+    statusLine = 'Draft automatically saved on this device';
   }
 
   return (
-    <section className="mx-auto w-full max-w-[680px] space-y-3 sm:space-y-4">
-      <header className="border-b border-[var(--rule)] pb-2.5 sm:pb-3">
-        <p className="m-0 text-[0.95rem] font-medium text-[var(--ink-muted)] tabular-nums">
-          {formatTime(now)}
-        </p>
-        <h1 className="font-serif-display m-0 text-[1.778rem] font-semibold tracking-tight text-[var(--ink)]">
+    <section className="mx-auto w-full max-w-[700px] space-y-5">
+      {/* Editorial Header */}
+      <header className="space-y-1 border-b border-[var(--rule)] pb-4">
+        <div className="flex items-center justify-between text-[0.84rem] text-[var(--ink-muted)]">
+          <span className="font-medium tracking-wide uppercase">{getGreeting(now)}</span>
+          <span className="tabular-nums font-medium">{formatTime(now)}</span>
+        </div>
+        <h1 className="font-serif-display m-0 text-[2rem] sm:text-[2.25rem] font-semibold tracking-tight text-[var(--ink)] leading-tight">
           {formatCaptureDate(now)}
         </h1>
+        <p className="text-[0.92rem] text-[var(--ink-secondary)] m-0">
+          A quiet journal for your memories. Speak naturally or write.
+        </p>
       </header>
 
-      <CaptureBox
-        textareaRef={textareaRef}
-        value={draft.text}
-        onChangeText={(next) => setText(next)}
-        onSaveRequest={handleSave}
-        onAddPhotos={(photos) => addPhotos(photos)}
-        shake={shake}
-      />
+      {/* Primary Writing Surface */}
+      <div className="space-y-3">
+        <CaptureBox
+          textareaRef={textareaRef}
+          value={draft.text}
+          onChangeText={(next) => setText(next)}
+          onSaveRequest={handleSave}
+          onAddPhotos={(photos) => addPhotos(photos)}
+          shake={shake}
+        />
 
-      {statusLine ? (
-        <div className="text-[0.95rem] text-[var(--ink-muted)]" aria-live="polite">
-          <p className={`m-0 ${reminderStatus === 'Alerting' ? 'font-semibold text-[var(--ink)]' : ''}`}>
-            {statusLine}
-          </p>
-        </div>
-      ) : null}
+        {statusLine ? (
+          <div className="flex items-center gap-2 px-1 text-[0.84rem] text-[var(--ink-muted)]" aria-live="polite">
+            <span
+              className={`h-2 w-2 rounded-full ${
+                reminderStatus === 'Alerting' ? 'bg-[#F2C46A] animate-ping' : 'bg-[#AEAC78]'
+              }`}
+            />
+            <p className={`m-0 ${reminderStatus === 'Alerting' ? 'font-semibold text-[#543E11]' : ''}`}>
+              {statusLine}
+            </p>
+          </div>
+        ) : null}
+      </div>
 
+      {/* Photo Strip */}
       <PhotoStrip photos={draft.photos} onRemove={removePhoto} />
 
-      <div className="flex flex-wrap items-center gap-3">
+      {/* Actions Toolbar */}
+      <div className="flex flex-wrap items-center gap-2.5 pt-1">
         <input
           ref={fileInputRef}
           type="file"
@@ -154,13 +177,15 @@ export function CaptureScreen() {
           className="sr-only"
           aria-label="Add photo"
         />
+
         <button
           type="button"
           disabled={draft.photos.length >= 6}
           onClick={() => fileInputRef.current?.click()}
-          className="text-[var(--ink-muted)] hover:underline cursor-pointer"
+          className="min-h-[40px] inline-flex items-center gap-2 rounded-md border border-[var(--rule)] bg-[var(--surface)] px-3.5 text-[0.88rem] font-medium text-[var(--ink)] cursor-pointer shadow-xs disabled:opacity-40 disabled:cursor-not-allowed hover:border-[var(--rule-dark)] hover:bg-[var(--paper)] transition-colors"
         >
-          Add photo{draft.photos.length > 0 ? ` (${draft.photos.length}/6)` : ''}
+          <ImagePlus size={16} strokeWidth={2} className="text-[var(--ink-secondary)]" aria-hidden="true" />
+          <span>Add photo{draft.photos.length > 0 ? ` (${draft.photos.length}/6)` : ''}</span>
         </button>
 
         <WhisperMic
@@ -200,14 +225,21 @@ export function CaptureScreen() {
         ) : null}
       </div>
 
+      {/* Tag Chips */}
       <TagChips
         selectedTagIds={draft.pendingTagIds}
         onToggleTag={toggleTag}
         onCloseInput={refocusBox}
       />
 
-      <div className="pt-2 space-y-2">
-        <Button variant="primary" size="lg" className="w-full" onClick={() => void handleSave()}>
+      {/* Save Button & Actions */}
+      <div className="pt-3 space-y-3">
+        <Button
+          variant="primary"
+          size="lg"
+          className="w-full shadow-sm text-[1.05rem]"
+          onClick={() => void handleSave()}
+        >
           Save note
         </Button>
 
@@ -216,9 +248,10 @@ export function CaptureScreen() {
             <button
               type="button"
               onClick={() => void handleDiscard()}
-              className="min-h-[48px] px-4 text-[0.95rem] font-medium text-[var(--ink-muted)] underline underline-offset-4 cursor-pointer hover:text-[var(--danger)]"
+              className="inline-flex items-center gap-1.5 py-2 px-3 text-[0.85rem] font-medium text-[var(--ink-muted)] hover:text-[var(--danger)] cursor-pointer transition-colors"
             >
-              Discard note
+              <Trash2 size={14} />
+              <span>Discard note</span>
             </button>
           </div>
         ) : null}

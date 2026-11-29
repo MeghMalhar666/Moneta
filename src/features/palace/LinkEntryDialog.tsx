@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, Link2 } from 'lucide-react';
+import { Check, Link2, Search } from 'lucide-react';
 import { Sheet } from '../../components/Sheet';
 import { formatShortDate, formatTime } from '../../lib/dates';
 import { useSearchEntries } from '../../lib/queries/entries';
@@ -27,23 +27,26 @@ export function LinkEntryDialog({
   });
 
   return (
-    <Sheet open={open} onClose={onClose} title="Link a note to this place">
+    <Sheet open={open} onClose={onClose} title="Link a note to this room" maxWidthClass="max-w-[480px]">
       <div className="space-y-4">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <input
-            type="search"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            autoFocus
-            placeholder="Search notes…"
-            aria-label="Search notes to link"
-            className="min-h-[48px] rounded-[4px] border border-[var(--ink)] bg-[var(--paper)] px-3 text-[1rem] text-[var(--ink)]"
-          />
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          <div className="relative">
+            <input
+              type="search"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              autoFocus
+              placeholder="Search notes…"
+              aria-label="Search notes to link"
+              className="h-9 w-full rounded-md border border-[var(--rule)] bg-[var(--paper)] pl-8 pr-2.5 text-[0.88rem] text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
+            />
+            <Search size={14} className="absolute left-2.5 top-2.5 text-[var(--ink-muted)] pointer-events-none" />
+          </div>
           <select
             value={tagId}
             onChange={(e) => setTagId(e.target.value)}
             aria-label="Filter by tag"
-            className="min-h-[48px] rounded-[4px] border border-[var(--ink)] bg-[var(--paper)] px-3 text-[1rem] text-[var(--ink)]"
+            className="h-9 rounded-md border border-[var(--rule)] bg-[var(--paper)] px-2.5 text-[0.88rem] text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
           >
             <option value="">All tags</option>
             {tags.map((t) => (
@@ -55,20 +58,20 @@ export function LinkEntryDialog({
         </div>
 
         {isLoading ? (
-          <p className="text-[0.95rem] text-[var(--ink-muted)]">Loading notes…</p>
+          <p className="text-[0.88rem] text-[var(--ink-muted)]">Loading notes…</p>
         ) : entries.length === 0 ? (
-          <p className="text-[0.95rem] text-[var(--ink-muted)]">No matching notes found.</p>
+          <p className="text-[0.88rem] text-[var(--ink-muted)] italic">No matching notes found.</p>
         ) : (
-          <ul className="m-0 list-none divide-y divide-[var(--rule)] rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] p-0">
+          <ul className="m-0 list-none divide-y divide-[var(--rule)]/70 rounded-md border border-[var(--rule)] bg-[var(--paper)] p-0 max-h-[300px] overflow-y-auto">
             {entries.slice(0, 25).map((entry) => {
               const alreadyLinked = linkedEntryIds.has(entry.id);
               return (
-                <li key={entry.id} className="flex items-center justify-between gap-3 px-3.5 py-3">
+                <li key={entry.id} className="flex items-center justify-between gap-3 px-3 py-2.5">
                   <div className="min-w-0 flex-1">
-                    <div className="text-[0.82rem] text-[var(--ink-muted)] tabular-nums">
+                    <div className="text-[0.75rem] text-[var(--ink-muted)] tabular-nums">
                       {formatShortDate(entry.entry_date)} · {formatTime(entry.started_at)}
                     </div>
-                    <div className="truncate text-[0.95rem] font-medium text-[var(--ink)]">
+                    <div className="truncate text-[0.88rem] font-medium text-[var(--ink)]">
                       {entry.text || 'Photo note'}
                     </div>
                   </div>
@@ -76,16 +79,20 @@ export function LinkEntryDialog({
                     type="button"
                     disabled={alreadyLinked}
                     onClick={() => void onLink(entry.id)}
-                    className="min-h-[48px] shrink-0 inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--ink)] bg-[var(--surface)] px-3.5 text-[0.9rem] font-semibold text-[var(--ink)] cursor-pointer disabled:opacity-55 disabled:cursor-default hover:bg-[var(--paper)]"
+                    className={`h-8 px-2.5 rounded-md text-[0.78rem] font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors ${
+                      alreadyLinked
+                        ? 'bg-[var(--surface)] text-[var(--ink-muted)] border border-[var(--rule)] cursor-default'
+                        : 'bg-[var(--accent)] text-[var(--accent-ink)] hover:bg-[var(--accent-hover)]'
+                    }`}
                   >
                     {alreadyLinked ? (
                       <>
-                        <Check size={16} strokeWidth={2} aria-hidden="true" />
+                        <Check size={13} strokeWidth={2.5} aria-hidden="true" />
                         <span>Linked</span>
                       </>
                     ) : (
                       <>
-                        <Link2 size={16} strokeWidth={1.75} aria-hidden="true" />
+                        <Link2 size={13} strokeWidth={2} aria-hidden="true" />
                         <span>Link</span>
                       </>
                     )}

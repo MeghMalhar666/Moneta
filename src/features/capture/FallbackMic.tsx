@@ -58,10 +58,14 @@ export function FallbackMic({ onTranscript }: FallbackMicProps) {
     <button
       type="button"
       onClick={toggle}
-      className="min-h-[48px] inline-flex items-center gap-2 rounded-[8px] border border-[var(--ink)] bg-[var(--surface)] px-4 text-[0.95rem] font-medium text-[var(--ink)] cursor-pointer hover:bg-[var(--paper)]"
+      className={`min-h-[40px] inline-flex items-center gap-2 rounded-md border px-3.5 text-[0.88rem] font-medium cursor-pointer transition-colors shadow-xs ${
+        listening
+          ? 'border-[var(--accent)] bg-[var(--accent-bg)] text-[var(--accent)] font-semibold'
+          : 'border-[var(--rule)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--rule-dark)] hover:bg-[var(--paper)]'
+      }`}
     >
-      {listening ? <MicOff size={20} strokeWidth={1.75} /> : <Mic size={20} strokeWidth={1.75} />}
-      <span>{listening ? 'Stop browser mic' : 'Browser mic fallback'}</span>
+      {listening ? <MicOff size={16} strokeWidth={2} /> : <Mic size={16} strokeWidth={2} className="text-[var(--accent)]" />}
+      <span>{listening ? 'Listening…' : 'Browser mic'}</span>
     </button>
   );
 }

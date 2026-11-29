@@ -31,7 +31,7 @@ export function CalendarPopover({
   );
 
   return (
-    <Sheet open={open} onClose={onClose} title="Choose a date" maxWidthClass="max-w-[420px]">
+    <Sheet open={open} onClose={onClose} title="Select a date" maxWidthClass="max-w-[420px]">
       <div className="flex flex-col items-center">
         <DayPicker
           mode="single"
@@ -50,9 +50,10 @@ export function CalendarPopover({
           }}
           className="moneta-calendar"
         />
-        <p className="mt-2 text-[0.89rem] text-[var(--ink-muted)]">
-          Dates with a dot have saved notes.
-        </p>
+        <div className="mt-4 flex items-center gap-2 text-[0.82rem] text-[var(--ink-muted)]">
+          <span className="h-2 w-2 rounded-full bg-[#F2C46A]" />
+          <span>Dates with a dot have saved notes</span>
+        </div>
       </div>
       <style>{`
         .moneta-calendar {
@@ -67,10 +68,11 @@ export function CalendarPopover({
         }
         .moneta-calendar .rdp-month_caption {
           font-family: var(--font-serif);
-          font-size: 1.2rem;
+          font-size: 1.15rem;
           font-weight: 600;
-          padding-bottom: 0.5rem;
+          padding-bottom: 0.75rem;
           text-align: center;
+          color: var(--ink);
         }
         .moneta-calendar .rdp-nav {
           display: flex;
@@ -80,23 +82,30 @@ export function CalendarPopover({
         }
         .moneta-calendar .rdp-button_previous,
         .moneta-calendar .rdp-button_next {
-          min-width: 48px;
-          min-height: 48px;
+          min-width: 38px;
+          min-height: 38px;
           border: 1px solid var(--rule);
-          border-radius: 8px;
+          border-radius: 6px;
           background: var(--paper);
           color: var(--ink);
           display: inline-flex;
           align-items: center;
           justify-content: center;
           cursor: pointer;
+          transition: border-color 150ms;
+        }
+        .moneta-calendar .rdp-button_previous:hover,
+        .moneta-calendar .rdp-button_next:hover {
+          border-color: var(--ink);
         }
         .moneta-calendar .rdp-month_grid {
           border-collapse: collapse;
         }
         .moneta-calendar .rdp-weekday {
-          padding: 0.25rem;
-          font-size: 0.85rem;
+          padding: 0.35rem;
+          font-size: 0.8rem;
+          font-weight: 600;
+          text-transform: uppercase;
           color: var(--ink-muted);
           text-align: center;
         }
@@ -106,38 +115,39 @@ export function CalendarPopover({
           text-align: center;
         }
         .moneta-calendar .rdp-day_button {
-          width: 44px;
-          height: 44px;
-          border-radius: 8px;
+          width: 40px;
+          height: 40px;
+          border-radius: 6px;
           border: 1px solid transparent;
           background: transparent;
           color: var(--ink);
-          font-size: 0.95rem;
+          font-size: 0.92rem;
           font-variant-numeric: tabular-nums;
           cursor: pointer;
+          transition: all 150ms;
         }
         .moneta-calendar .rdp-day_button:hover {
-          background: var(--paper);
-          border-color: var(--rule);
+          background: #FDF6E2;
+          border-color: #F2C46A;
         }
         .moneta-calendar .rdp-selected .rdp-day_button {
           background: var(--accent);
           color: var(--accent-ink);
-          font-weight: 700;
+          font-weight: 600;
         }
         .moneta-calendar .moneta-day-has-notes .rdp-day_button::after {
           content: '';
           position: absolute;
-          bottom: 6px;
+          bottom: 5px;
           left: 50%;
           transform: translateX(-50%);
-          width: 6px;
-          height: 6px;
+          width: 5px;
+          height: 5px;
           border-radius: 9999px;
-          background-color: var(--accent);
+          background-color: #F2C46A;
         }
         .moneta-calendar .rdp-selected.moneta-day-has-notes .rdp-day_button::after {
-          background-color: var(--accent-ink);
+          background-color: #F2C46A;
         }
       `}</style>
     </Sheet>

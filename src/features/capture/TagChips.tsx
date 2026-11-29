@@ -1,5 +1,5 @@
 import { useState } from 'react';
-
+import { Plus, Tag as TagIcon, X } from 'lucide-react';
 import { useThemeMode } from '../../lib/useThemeMode';
 import { uuid } from '../../lib/ids';
 import { nextTagColor, resolveInkColor } from '../../lib/palette';
@@ -49,8 +49,13 @@ export function TagChips({ selectedTagIds, onToggleTag, onCloseInput }: TagChips
   };
 
   return (
-    <div className="space-y-2">
-      <div className="flex items-center gap-2 overflow-x-auto pb-1">
+    <div className="space-y-2 pt-1">
+      <div className="flex flex-wrap items-center gap-1.5">
+        <span className="text-[0.8rem] font-medium text-[var(--ink-muted)] flex items-center gap-1 mr-1">
+          <TagIcon size={13} />
+          <span>Tags:</span>
+        </span>
+
         {visibleTags.map((tag) => {
           const selected = selectedTagIds.includes(tag.id);
           const ink = resolveInkColor(tag.color, isDark);
@@ -60,10 +65,14 @@ export function TagChips({ selectedTagIds, onToggleTag, onCloseInput }: TagChips
               type="button"
               onClick={() => onToggleTag(tag.id)}
               aria-pressed={selected}
-              className={`min-h-[48px] shrink-0 inline-flex items-center gap-2 text-[0.95rem] cursor-pointer ${selected ? 'underline text-[var(--ink)]' : 'text-[var(--ink-muted)] hover:underline'}`}
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[0.82rem] font-medium transition-all cursor-pointer ${
+                selected
+                  ? 'bg-[#EAEAC8] border border-[#AEAC78] text-[#3D4428] shadow-2xs font-semibold'
+                  : 'bg-[var(--surface)] border border-[var(--rule)] text-[var(--ink-secondary)] hover:border-[var(--ink-muted)] hover:text-[var(--ink)]'
+              }`}
             >
               <span
-                className="h-2.5 w-2.5 rounded-full shrink-0"
+                className="h-2 w-2 rounded-full shrink-0"
                 style={{ backgroundColor: ink }}
                 aria-hidden="true"
               />
@@ -72,43 +81,43 @@ export function TagChips({ selectedTagIds, onToggleTag, onCloseInput }: TagChips
           );
         })}
 
-        <button
-          type="button"
-          onClick={() => setAdding((v) => !v)}
-          className="min-h-[48px] shrink-0 inline-flex items-center gap-1.5 rounded-[8px] border border-dashed border-[var(--ink-muted)] bg-[var(--surface)] px-3.5 py-2 text-[0.95rem] font-medium text-[var(--ink)] cursor-pointer hover:border-[var(--ink)]"
-        >
-          <span>Tag</span>
-        </button>
+        {!adding ? (
+          <button
+            type="button"
+            onClick={() => setAdding(true)}
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-dashed border-[var(--rule)] bg-transparent text-[0.82rem] font-medium text-[var(--ink-muted)] hover:border-[var(--ink)] hover:text-[var(--ink)] cursor-pointer transition-colors"
+          >
+            <Plus size={13} strokeWidth={2} />
+            <span>New tag</span>
+          </button>
+        ) : null}
       </div>
 
       {adding ? (
-        <form onSubmit={handleAddTag} className="flex flex-wrap items-center gap-2">
+        <form onSubmit={handleAddTag} className="flex items-center gap-2 max-w-[320px] pt-1">
           <input
             type="text"
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
             maxLength={30}
             autoFocus
-            placeholder="Tag name"
+            placeholder="Tag name…"
             aria-label="New tag name"
-            className="min-h-[48px] flex-1 min-w-[180px] rounded-[8px] border border-[var(--ink)] bg-[var(--surface)] px-3 text-[1rem] text-[var(--ink)]"
+            className="h-8 flex-1 rounded-md border border-[var(--rule-dark)] bg-[var(--surface)] px-2.5 text-[0.88rem] text-[var(--ink)] focus:outline-none focus:border-[var(--accent)]"
           />
           <button
             type="submit"
-            className="min-h-[48px] px-4 rounded-[8px] bg-[var(--accent)] text-[var(--accent-ink)] font-semibold cursor-pointer"
+            className="h-8 px-3 rounded-md bg-[var(--accent)] text-[var(--accent-ink)] font-semibold text-[0.82rem] cursor-pointer hover:bg-[var(--accent-hover)] transition-colors"
           >
-            Add tag
+            Add
           </button>
           <button
             type="button"
-            onClick={() => {
-              setAdding(false);
-              setNewName('');
-              onCloseInput?.();
-            }}
-            className="min-h-[48px] px-4 rounded-[8px] border border-[var(--ink)] bg-[var(--surface)] text-[var(--ink)] font-medium cursor-pointer"
+            onClick={() => setAdding(false)}
+            aria-label="Cancel tag"
+            className="h-8 w-8 inline-flex items-center justify-center rounded-md text-[var(--ink-muted)] hover:text-[var(--ink)] cursor-pointer"
           >
-            Cancel
+            <X size={14} />
           </button>
         </form>
       ) : null}

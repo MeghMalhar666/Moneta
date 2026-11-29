@@ -101,22 +101,22 @@ export function ToastContainer() {
 
   return (
     <div
-      className="fixed bottom-24 lg:bottom-6 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-[calc(100%-2rem)] max-w-[540px] pointer-events-none"
+      className="fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-[calc(100%-2rem)] max-w-[500px] pointer-events-none"
       aria-live="polite"
       role="status"
     >
       {toasts.map((toast) => (
         <div
           key={toast.id}
-          className="pointer-events-auto animate-sheet-in flex flex-wrap items-center justify-between gap-3 rounded-[8px] border border-[var(--ink)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] "
+          className="pointer-events-auto animate-toast-in flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--rule-dark)] bg-[var(--ink)] px-4 py-3 text-[var(--paper)] shadow-lg"
         >
-          <p className="text-[1rem] font-medium m-0 flex-1 min-w-[180px]">{toast.message}</p>
+          <p className="text-[0.95rem] font-medium m-0 flex-1 min-w-[180px] text-[var(--paper)]">{toast.message}</p>
           <div className="flex items-center gap-2 shrink-0">
             {toast.linkTo && toast.linkLabel ? (
               <Link
                 to={toast.linkTo}
                 onClick={() => dismissToast(toast.id, false)}
-                className="min-h-[48px] inline-flex items-center px-3 rounded-[8px] font-semibold text-[var(--accent)] underline underline-offset-4"
+                className="min-h-[38px] inline-flex items-center px-3 rounded-md text-[0.88rem] font-semibold text-[var(--yellow)] hover:underline no-underline"
               >
                 {toast.linkLabel}
               </Link>
@@ -125,7 +125,7 @@ export function ToastContainer() {
               <button
                 type="button"
                 onClick={() => triggerAction(toast.id)}
-                className="min-h-[48px] px-4 rounded-[8px] border border-[var(--ink)] bg-[var(--paper)] text-[var(--ink)] font-semibold cursor-pointer hover:bg-[var(--rule)]"
+                className="min-h-[38px] px-3.5 rounded-md border border-[var(--yellow)] bg-[var(--yellow)] text-[var(--yellow-ink)] text-[0.88rem] font-semibold cursor-pointer hover:bg-[var(--yellow-hover)] transition-colors"
               >
                 {toast.actionLabel}
               </button>
@@ -134,9 +134,9 @@ export function ToastContainer() {
               type="button"
               onClick={() => dismissToast(toast.id, true)}
               aria-label="Dismiss notification"
-              className="min-h-[48px] min-w-[48px] inline-flex items-center justify-center rounded-[8px] text-[var(--ink-muted)] hover:text-[var(--ink)] cursor-pointer"
+              className="h-8 w-8 inline-flex items-center justify-center rounded-md text-[var(--paper)]/70 hover:text-[var(--paper)] cursor-pointer transition-colors"
             >
-              <X size={20} strokeWidth={1.75} />
+              <X size={16} strokeWidth={2} />
               <span className="sr-only">Close</span>
             </button>
           </div>
