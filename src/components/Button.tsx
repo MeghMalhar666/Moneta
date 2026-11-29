@@ -26,9 +26,9 @@ export function Button({
 
   const variantClass: Record<ButtonVariant, string> = {
     primary:
-      'bg-[var(--accent)] text-[var(--accent-ink)] border border-[var(--accent)] hover:opacity-95 active:opacity-90',
+      'bg-[var(--accent)] text-[var(--accent-ink)] hover:opacity-95 active:opacity-90',
     secondary:
-      'bg-[var(--surface)] text-[var(--ink)] border border-[var(--ink)] hover:bg-[var(--paper)]',
+      'text-[var(--ink)] underline underline-offset-4 hover:text-[var(--accent)]',
     ghost:
       'bg-transparent text-[var(--ink)] border border-transparent hover:bg-[var(--surface)] hover:border-[var(--rule)]',
     danger:
@@ -38,7 +38,7 @@ export function Button({
   return (
     <button
       type={type}
-      className={`inline-flex items-center justify-center gap-2 rounded-[8px] cursor-pointer transition-opacity duration-150 disabled:opacity-50 disabled:cursor-not-allowed ${sizeClass} ${variantClass[variant]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded cursor-pointer transition-opacity duration-150 disabled:opacity-50 disabled:cursor-not-allowed ${sizeClass} ${variantClass[variant]} ${className}`}
       {...props}
     >
       {icon ? <span className="shrink-0" aria-hidden="true">{icon}</span> : null}

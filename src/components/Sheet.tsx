@@ -41,7 +41,7 @@ export function Sheet({
       }}
     >
       <div
-        className={`animate-sheet-in w-full ${maxWidthClass} max-h-[90dvh] overflow-y-auto rounded-t-[8px] md:rounded-[8px] border border-[var(--ink)] bg-[var(--surface)] text-[var(--ink)] shadow-[0_12px_32px_rgba(28,27,25,0.18)]`}
+        className={`animate-sheet-in w-full ${maxWidthClass} max-h-[90dvh] overflow-y-auto rounded-t-[8px] md:rounded-[8px] border border-[var(--ink)] bg-[var(--surface)] text-[var(--ink)]`}
       >
         <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-[var(--rule)] bg-[var(--surface)] px-5 py-3.5">
           <h2 className="font-serif-display text-[1.333rem] font-semibold m-0">{title}</h2>

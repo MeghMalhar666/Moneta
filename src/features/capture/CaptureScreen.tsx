@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import { Camera } from 'lucide-react';
+
 import { Button } from '../../components/Button';
 import { showToast } from '../../components/Toast';
 import { formatCaptureDate, formatTime } from '../../lib/dates';
@@ -154,14 +154,14 @@ export function CaptureScreen() {
           className="sr-only"
           aria-label="Add photo"
         />
-        <Button
-          variant="secondary"
-          icon={<Camera size={22} strokeWidth={1.75} />}
+        <button
+          type="button"
           disabled={draft.photos.length >= 6}
           onClick={() => fileInputRef.current?.click()}
+          className="text-[var(--ink-muted)] hover:underline cursor-pointer"
         >
           Add photo{draft.photos.length > 0 ? ` (${draft.photos.length}/6)` : ''}
-        </Button>
+        </button>
 
         <WhisperMic
           onTranscript={(spoken, shouldAutoSave) => {

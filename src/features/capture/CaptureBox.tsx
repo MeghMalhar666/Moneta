@@ -107,7 +107,7 @@ export function CaptureBox({
         onBlur={() => setFocused(false)}
         aria-label="Speak or write a note"
         placeholder={isTouchDevice ? '' : 'Speak with Wispr Flow or type a note. Press Enter to save.'}
-        className="ruled-paper min-h-[26dvh] sm:min-h-[42dvh] w-full resize-none rounded-[4px] border border-[var(--ink)] px-5 py-4 text-[1.111rem] text-[var(--ink)] placeholder:text-[var(--ink-muted)]"
+        className="min-h-[40vh] w-full resize-none border-b border-[var(--rule)] bg-transparent px-5 py-4 text-[1.111rem] text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:border-b-2 focus:border-[var(--accent)]"
       />
       {showTouchHint ? (
         <button

@@ -1,0 +1,3 @@
+/* Override arbitrary rounded values to 2px radius as per design */
+.rounded-\[4px\] { border-radius: 2px !important; }
+.rounded-\[6px\] { border-radius: 2px !important; }

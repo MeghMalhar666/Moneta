@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Link2, Trash2, Unlink, X } from 'lucide-react';
+import { Trash2, X } from 'lucide-react';
 import { Button } from '../../components/Button';
 import { formatShortDate, formatTime } from '../../lib/dates';
 import { PALACE_NODE_COLORS } from '../../lib/palette';
@@ -102,7 +102,7 @@ function NodePanelInner({
   return (
     <aside
       aria-label="Place details"
-      className="fixed inset-x-0 bottom-0 z-40 max-h-[78dvh] overflow-y-auto rounded-t-[8px] border-t-2 border-[var(--ink)] bg-[var(--surface)] p-5 shadow-[0_-8px_24px_rgba(28,27,25,0.16)] md:inset-y-0 md:left-auto md:right-0 md:top-0 md:max-h-none md:w-[380px] md:rounded-none md:border-l-2 md:border-t-0"
+      className="fixed inset-x-0 bottom-0 z-40 max-h-[78dvh] overflow-y-auto rounded-t-[8px] border-t-2 border-[var(--ink)] bg-[var(--surface)] p-5 md:inset-y-0 md:left-auto md:right-0 md:top-0 md:max-h-none md:w-[380px] md:rounded-none md:border-l-2 md:border-t-0"
     >
       <div className="mb-4 flex items-center justify-between gap-2 border-b border-[var(--rule)] pb-3">
         <h2 className="font-serif-display m-0 text-[1.333rem] font-semibold text-[var(--ink)]">
@@ -189,13 +189,13 @@ function NodePanelInner({
         <div className="space-y-2 border-t border-[var(--rule)] pt-4">
           <div className="flex items-center justify-between gap-2">
             <h3 className="m-0 text-[1rem] font-semibold text-[var(--ink)]">Linked notes</h3>
-            <Button
-              variant="secondary"
-              icon={<Link2 size={18} strokeWidth={1.75} />}
+            <button
+              type="button"
               onClick={() => setLinkDialogOpen(true)}
+              className="min-h-[48px] inline-flex items-center gap-1.5 text-[var(--ink)] underline underline-offset-4 hover:text-[var(--accent)]"
             >
               Link note
-            </Button>
+            </button>
           </div>
 
           {links.length === 0 ? (
@@ -225,10 +225,9 @@ function NodePanelInner({
                     <button
                       type="button"
                       onClick={() => void onUnlinkEntry(link.entry_id)}
-                      className="min-h-[48px] shrink-0 inline-flex items-center gap-1 rounded-[8px] border border-[var(--rule)] bg-[var(--surface)] px-2.5 text-[0.85rem] font-medium text-[var(--ink)] cursor-pointer hover:border-[var(--ink)]"
+                      className="min-h-[48px] shrink-0 inline-flex items-center gap-1 text-[var(--ink)] underline underline-offset-4 hover:text-[var(--accent)]"
                     >
-                      <Unlink size={15} strokeWidth={1.75} aria-hidden="true" />
-                      <span>Unlink</span>
+                      Unlink
                     </button>
                   </li>
                 );

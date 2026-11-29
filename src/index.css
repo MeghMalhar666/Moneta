@@ -1,78 +1,16 @@
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Newsreader:wght@400;500;600&display=swap');
 @import "tailwindcss";
 
-:root {
-  --text-base: 18px;
-  --paper: #F5F0E6;
-  --surface: #FFFDF8;
-  --ink: #1C1B19;
-  --ink-muted: #57534B;
-  --rule: #D8CFBE;
-  --accent: #9A3B26;
-  --accent-ink: #FFFDF8;
-  --moss: #3F5B3A;
-  --alert-bg: #F2C14E;
-  --alert-ink: #1C1B19;
-  --danger: #8E2A1F;
-
-  --tag-1: #9A3B26;
-  --tag-2: #3F5B3A;
-  --tag-3: #2F4E6E;
-  --tag-4: #7A5A1E;
-  --tag-5: #6B3F5E;
-  --tag-6: #2E6463;
-  --tag-7: #5B574F;
-  --tag-8: #A0522D;
-
-  --font-sans: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui, -apple-system, sans-serif;
-  --font-serif: "Newsreader", Georgia, Cambria, "Times New Roman", serif;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --paper: #171614;
-    --surface: #211F1C;
-    --ink: #EEE8DC;
-    --ink-muted: #B3AB9C;
-    --rule: #3A362F;
-    --accent: #E08A6D;
-    --accent-ink: #171614;
-    --moss: #9DBB8F;
-    --alert-bg: #E3B341;
-    --alert-ink: #171614;
-    --danger: #E07A6A;
-
-    --tag-1: #D05B41;
-    --tag-2: #5F8A58;
-    --tag-3: #5383B5;
-    --tag-4: #A37828;
-    --tag-5: #A96C97;
-    --tag-6: #418E8C;
-    --tag-7: #878175;
-    --tag-8: #C76739;
-  }
-}
-
-:root[data-theme="dark"] {
-  --paper: #171614;
-  --surface: #211F1C;
-  --ink: #EEE8DC;
-  --ink-muted: #B3AB9C;
-  --rule: #3A362F;
-  --accent: #E08A6D;
-  --accent-ink: #171614;
-  --moss: #9DBB8F;
-  --alert-bg: #E3B341;
-  --alert-ink: #171614;
-  --danger: #E07A6A;
-
-  --tag-1: #D05B41;
-  --tag-2: #5F8A58;
-  --tag-3: #5383B5;
-  --tag-4: #A37828;
-  --tag-5: #A96C97;
-  --tag-6: #418E8C;
-  --tag-7: #878175;
-  --tag-8: #C76739;
+@theme {
+  --font-sans: "Instrument Sans", system-ui, sans-serif;
+  --font-serif: "Newsreader", Georgia, serif;
+  --radius-xs: 2px;
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --radius-lg: 2px;
+  --radius-xl: 2px;
+  --radius-2xl: 2px;
+  --radius-3xl: 2px;
 }
 
 @theme inline {
@@ -87,8 +25,44 @@
   --color-alert-bg: var(--alert-bg);
   --color-alert-ink: var(--alert-ink);
   --color-danger: var(--danger);
-  --font-sans: var(--font-sans);
-  --font-serif: var(--font-serif);
+}
+
+:root {
+  --text-base: 18px;
+  --paper: #f2ede4;
+  --surface: #f7f3eb;
+  --ink: #1c1a17;
+  --ink-muted: #5c564d;
+  --rule: #d9d2c5;
+  --accent: #a84632;
+  --accent-ink: #f2ede4;
+  --moss: #4a6b43;
+  --alert-bg: #a84632;
+  --alert-ink: #f2ede4;
+  --danger: #b3261e;
+
+  --tag-1: #D05B41;
+  --tag-2: #5F8A58;
+  --tag-3: #5383B5;
+  --tag-4: #A37828;
+  --tag-5: #A96C97;
+  --tag-6: #418E8C;
+  --tag-7: #878175;
+  --tag-8: #C76739;
+}
+
+:root[data-theme="dark"] {
+  --paper: #171513;
+  --surface: #1e1b18;
+  --ink: #ece6da;
+  --ink-muted: #b3ab9c;
+  --rule: #3a362f;
+  --accent: #e08a6d;
+  --accent-ink: #171513;
+  --moss: #9DBB8F;
+  --alert-bg: #e08a6d;
+  --alert-ink: #171513;
+  --danger: #e07a6a;
 }
 
 html {
@@ -109,68 +83,39 @@ body {
   line-height: 1.55;
 }
 
-.font-serif-display {
-  font-family: var(--font-serif);
-}
+.rounded-\[8px\] { border-radius: 2px !important; }
 
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
-}
+.font-serif-display { font-family: var(--font-serif); }
+.tabular-nums { font-variant-numeric: tabular-nums; }
 
-/* Focus ring: 3px --accent outline with 2px offset, always visible on keyboard focus */
 *:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
 
-/* Ruled notebook surface for the capture box */
 .ruled-paper {
-  background-color: var(--surface);
-  background-image: repeating-linear-gradient(
-    to bottom,
-    transparent 0,
-    transparent calc(1.55em - 1px),
-    color-mix(in srgb, var(--rule) 42%, transparent) calc(1.55em - 1px),
-    color-mix(in srgb, var(--rule) 42%, transparent) 1.55em
-  );
-  background-attachment: local;
+  background: transparent;
   line-height: 1.55;
 }
 
-/* Gentle horizontal shake for empty-save feedback */
 @keyframes moneta-shake {
   0%, 100% { transform: translateX(0); }
   25% { transform: translateX(-4px); }
   75% { transform: translateX(4px); }
 }
+.animate-gentle-shake { animation: moneta-shake 180ms ease-out; }
 
-.animate-gentle-shake {
-  animation: moneta-shake 180ms ease-out;
-}
-
-/* Slow, non-flashing pulse (>= 1 s per cycle) for the safety reminder banner */
 @keyframes reminder-slow-pulse {
-  0%, 100% {
-    background-color: var(--alert-bg);
-  }
-  50% {
-    background-color: color-mix(in srgb, var(--alert-bg) 82%, var(--surface));
-  }
+  0%, 100% { background-color: var(--alert-bg); }
+  50% { background-color: color-mix(in srgb, var(--alert-bg) 82%, var(--surface)); }
 }
+.reminder-banner-pulse { animation: reminder-slow-pulse 2s ease-in-out infinite; }
 
-.reminder-banner-pulse {
-  animation: reminder-slow-pulse 2s ease-in-out infinite;
-}
-
-/* Transitions for sheets and toasts */
 @keyframes sheet-slide-up {
-  from { opacity: 0; transform: translateY(10px); }
+  from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
 }
-
-.animate-sheet-in {
-  animation: sheet-slide-up 170ms ease-out;
-}
+.animate-sheet-in { animation: sheet-slide-up 170ms ease-out; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -179,7 +124,6 @@ body {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-  /* Safety exception: unsaved-note banner keeps its slow pulse (>= 1 s) */
   .reminder-banner-pulse {
     animation: reminder-slow-pulse 2s ease-in-out infinite !important;
   }

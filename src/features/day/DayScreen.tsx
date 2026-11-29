@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { addDays, format } from 'date-fns';
-import { Calendar, ChevronLeft, ChevronRight, Search } from 'lucide-react';
+
 import { Button } from '../../components/Button';
 import { showToast } from '../../components/Toast';
 import { dataAdapter } from '../../lib/data';
@@ -13,10 +13,10 @@ import {
   routeDateToDate,
 } from '../../lib/dates';
 import { enqueueOutbox } from '../../lib/outbox';
-import { resolveInkColor } from '../../lib/palette';
+
 import { entryKeys, useEntriesByDate } from '../../lib/queries/entries';
 import { tagKeys, useTags } from '../../lib/queries/tags';
-import { useThemeMode } from '../../lib/useThemeMode';
+
 import type { DraftPhoto, Entry } from '../../types/moneta';
 import { CalendarPopover } from './CalendarPopover';
 import { EntryCard } from './EntryCard';
@@ -28,7 +28,7 @@ export function DayScreen() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const isDark = useThemeMode();
+
 
   const dateStr = parseRouteDate(routeDateParam);
   const todayStr = localDate(new Date());
@@ -180,7 +180,6 @@ export function DayScreen() {
             ) : null}
             <Button
               variant="secondary"
-              icon={<Calendar size={20} strokeWidth={1.75} />}
               onClick={() => setCalendarOpen(true)}
             >
               Calendar
@@ -192,14 +191,12 @@ export function DayScreen() {
           <div className="flex items-center gap-2">
             <Button
               variant="secondary"
-              icon={<ChevronLeft size={20} strokeWidth={1.75} />}
               onClick={() => goDay(-1)}
             >
               Previous day
             </Button>
             <Button
               variant="secondary"
-              icon={<ChevronRight size={20} strokeWidth={1.75} />}
               onClick={() => goDay(1)}
             >
               Next day
@@ -213,14 +210,13 @@ export function DayScreen() {
               onChange={(e) => setSearchText(e.target.value)}
               placeholder="Search notes…"
               aria-label="Search all notes"
-              className="min-h-[48px] w-full rounded-[4px] border border-[var(--ink)] bg-[var(--surface)] px-3 text-[0.95rem] text-[var(--ink)]"
+              className="min-h-[48px] w-full  bg-[var(--surface)] px-3 text-[0.95rem] text-[var(--ink)] border-b border-[var(--rule)] focus:border-b-[var(--ink)] focus:outline-none"
             />
             <button
               type="submit"
-              className="min-h-[48px] inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--ink)] bg-[var(--surface)] px-3.5 text-[0.95rem] font-medium text-[var(--ink)] cursor-pointer hover:bg-[var(--paper)]"
+              className="min-h-[48px] inline-flex items-center gap-1.5 text-[var(--ink)] underline underline-offset-4 hover:text-[var(--accent)]"
             >
-              <Search size={18} strokeWidth={1.75} aria-hidden="true" />
-              <span>Find</span>
+              Find
             </button>
           </form>
         </div>
@@ -230,27 +226,27 @@ export function DayScreen() {
             <button
               type="button"
               onClick={() => setFilterTagId(null)}
-              className={`min-h-[48px] shrink-0 rounded-[4px] border px-3 text-[0.9rem] font-medium cursor-pointer ${
+              className={`min-h-[48px] shrink-0 inline-flex items-center gap-1.5 text-[var(--ink)] ${
                 filterTagId === null
-                  ? 'border-[var(--ink)] bg-[var(--paper)] font-semibold text-[var(--ink)]'
-                  : 'border-[var(--rule)] bg-[var(--surface)] text-[var(--ink)]'
+                  ? 'underline text-[var(--accent)]'
+                  : ''
               }`}
             >
               All tags
             </button>
             {allTags.map((tag) => {
               const selected = filterTagId === tag.id;
-              const ink = resolveInkColor(tag.color, isDark);
+              
               return (
                 <button
                   key={tag.id}
                   type="button"
                   onClick={() => setFilterTagId(selected ? null : tag.id)}
-                  style={{ borderLeftWidth: '4px', borderLeftColor: ink }}
-                  className={`min-h-[48px] shrink-0 inline-flex items-center gap-1.5 rounded-[4px] border px-3 text-[0.9rem] cursor-pointer ${
+                  
+                  className={`min-h-[48px] shrink-0 inline-flex items-center gap-1.5 px-3 text-[0.9rem] cursor-pointer ${
                     selected
-                      ? 'border-[var(--ink)] bg-[var(--paper)] font-semibold text-[var(--ink)]'
-                      : 'border-[var(--rule)] bg-[var(--surface)] text-[var(--ink)]'
+                      ? 'underline text-[var(--accent)]'
+                      : ''
                   }`}
                 >
                   <span>{tag.name}</span>

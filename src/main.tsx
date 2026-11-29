@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthGate } from './app/AuthGate';
 import { AppRoutes } from './app/routes';
 import './index.css';
+import './custom.css';
 
 const queryClient = new QueryClient({
   defaultOptions: {

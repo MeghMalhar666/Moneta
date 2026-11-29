@@ -108,7 +108,7 @@ export function ToastContainer() {
       {toasts.map((toast) => (
         <div
           key={toast.id}
-          className="pointer-events-auto animate-sheet-in flex flex-wrap items-center justify-between gap-3 rounded-[8px] border border-[var(--ink)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] shadow-[0_6px_20px_rgba(28,27,25,0.12)]"
+          className="pointer-events-auto animate-sheet-in flex flex-wrap items-center justify-between gap-3 rounded-[8px] border border-[var(--ink)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] "
         >
           <p className="text-[1rem] font-medium m-0 flex-1 min-w-[180px]">{toast.message}</p>
           <div className="flex items-center gap-2 shrink-0">

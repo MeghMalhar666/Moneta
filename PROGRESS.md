@@ -1,0 +1,16 @@
+- [x] Settings nav restored
+- [ ] Shared primitives (Button, Input, Tag, EmptyState)
+- [x] Header and frame
+- [x] Capture screen
+- [x] Day screen
+- [ ] Tags screen
+- [ ] Palaces list
+- [ ] New palace dialog
+- [ ] Palace canvas
+- [ ] Settings screen
+- [ ] Onboarding
+- [ ] Toasts
+- [ ] Reminder banner
+- [ ] Paper grain and details
+- [ ] Audit passes
+- [ ] Screenshots reviewed

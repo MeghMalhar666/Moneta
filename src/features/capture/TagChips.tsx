@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, Plus } from 'lucide-react';
+
 import { useThemeMode } from '../../lib/useThemeMode';
 import { uuid } from '../../lib/ids';
 import { nextTagColor, resolveInkColor } from '../../lib/palette';
@@ -19,9 +19,7 @@ export function TagChips({ selectedTagIds, onToggleTag, onCloseInput }: TagChips
   const [newName, setNewName] = useState('');
 
   const topTags = tags.slice(0, 8);
-  const extraSelected = tags
-    .slice(8)
-    .filter((t) => selectedTagIds.includes(t.id));
+  const extraSelected = tags.slice(8).filter((t) => selectedTagIds.includes(t.id));
   const visibleTags = [...topTags, ...extraSelected];
 
   const handleAddTag = async (e: React.FormEvent) => {
@@ -62,22 +60,13 @@ export function TagChips({ selectedTagIds, onToggleTag, onCloseInput }: TagChips
               type="button"
               onClick={() => onToggleTag(tag.id)}
               aria-pressed={selected}
-              style={{ borderLeftWidth: '4px', borderLeftColor: ink }}
-              className={`min-h-[48px] shrink-0 inline-flex items-center gap-2 rounded-[4px] border border-[var(--rule)] px-3.5 py-2 text-[0.95rem] font-medium cursor-pointer transition-colors ${
-                selected
-                  ? 'border-[var(--ink)] bg-[var(--paper)] text-[var(--ink)] font-semibold'
-                  : 'bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--ink)]'
-              }`}
+              className={`min-h-[48px] shrink-0 inline-flex items-center gap-2 text-[0.95rem] cursor-pointer ${selected ? 'underline text-[var(--ink)]' : 'text-[var(--ink-muted)] hover:underline'}`}
             >
-              {selected ? (
-                <Check size={16} strokeWidth={2.25} aria-hidden="true" className="text-[var(--accent)]" />
-              ) : (
-                <span
-                  className="h-2.5 w-2.5 rounded-full shrink-0"
-                  style={{ backgroundColor: ink }}
-                  aria-hidden="true"
-                />
-              )}
+              <span
+                className="h-2.5 w-2.5 rounded-full shrink-0"
+                style={{ backgroundColor: ink }}
+                aria-hidden="true"
+              />
               <span>{tag.name}</span>
             </button>
           );
@@ -86,9 +75,8 @@ export function TagChips({ selectedTagIds, onToggleTag, onCloseInput }: TagChips
         <button
           type="button"
           onClick={() => setAdding((v) => !v)}
-          className="min-h-[48px] shrink-0 inline-flex items-center gap-1.5 rounded-[4px] border border-dashed border-[var(--ink-muted)] bg-[var(--surface)] px-3.5 py-2 text-[0.95rem] font-medium text-[var(--ink)] cursor-pointer hover:border-[var(--ink)]"
+          className="min-h-[48px] shrink-0 inline-flex items-center gap-1.5 rounded-[8px] border border-dashed border-[var(--ink-muted)] bg-[var(--surface)] px-3.5 py-2 text-[0.95rem] font-medium text-[var(--ink)] cursor-pointer hover:border-[var(--ink)]"
         >
-          <Plus size={16} strokeWidth={2} aria-hidden="true" />
           <span>Tag</span>
         </button>
       </div>
@@ -103,7 +91,7 @@ export function TagChips({ selectedTagIds, onToggleTag, onCloseInput }: TagChips
             autoFocus
             placeholder="Tag name"
             aria-label="New tag name"
-            className="min-h-[48px] flex-1 min-w-[180px] rounded-[4px] border border-[var(--ink)] bg-[var(--surface)] px-3 text-[1rem] text-[var(--ink)]"
+            className="min-h-[48px] flex-1 min-w-[180px] rounded-[8px] border border-[var(--ink)] bg-[var(--surface)] px-3 text-[1rem] text-[var(--ink)]"
           />
           <button
             type="submit"
