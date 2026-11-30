@@ -99,8 +99,8 @@ export function EntryCard({
                 return (
                   <span
                     key={tag.id}
-                    style={{ borderLeftWidth: '4px', borderLeftColor: ink }}
-                    className="inline-flex items-center gap-1.5 rounded-[4px] border border-[var(--rule)] bg-[var(--surface)] px-2.5 py-1 text-[0.89rem] font-medium text-[var(--ink)]"
+                    style={{ borderLeftWidth: '3px', borderLeftColor: ink }}
+                    className="inline-flex items-center gap-1.5 rounded-[4px] border border-[var(--olive-bg)] bg-[var(--olive-bg)] px-2.5 py-1 text-[0.89rem] font-medium text-[var(--olive-ink)]"
                   >
                     <span
                       className="h-2 w-2 rounded-full shrink-0"

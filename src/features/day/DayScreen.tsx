@@ -169,9 +169,16 @@ export function DayScreen() {
     <section className="mx-auto w-full max-w-[680px] space-y-5">
       <header className="space-y-3 border-b border-[var(--rule)] pb-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h1 className="font-serif-display m-0 text-[1.778rem] font-semibold text-[var(--ink)]">
-            {formatDayHeader(dateStr)}
-          </h1>
+          <div className="flex items-center gap-3">
+            <h1 className="font-serif-display m-0 text-[1.778rem] font-semibold text-[var(--ink)]">
+              {formatDayHeader(dateStr)}
+            </h1>
+            {isToday ? (
+              <span className="inline-flex items-center rounded-md bg-[var(--yellow-bg)] border border-[var(--yellow)] px-2 py-0.5 text-[0.75rem] font-semibold text-[var(--yellow-ink)]">
+                Today
+              </span>
+            ) : null}
+          </div>
           <div className="flex flex-wrap items-center gap-2">
             {!isToday ? (
               <Button variant="secondary" onClick={() => navigate(`/day/${todayStr}`)}>
@@ -226,13 +233,13 @@ export function DayScreen() {
             <button
               type="button"
               onClick={() => setFilterTagId(null)}
-              className={`min-h-[48px] shrink-0 inline-flex items-center gap-1.5 text-[var(--ink)] ${
+              className={`min-h-[48px] shrink-0 inline-flex items-center gap-1.5 rounded-md px-2 text-[0.88rem] font-medium transition-colors ${
                 filterTagId === null
-                  ? 'underline text-[var(--accent)]'
-                  : ''
+                  ? 'bg-[var(--olive-bg)] text-[var(--olive-ink)] font-semibold'
+                  : 'text-[var(--ink-secondary)] hover:text-[var(--ink)]'
               }`}
             >
-              All tags
+              All
             </button>
             {allTags.map((tag) => {
               const selected = filterTagId === tag.id;
@@ -242,11 +249,10 @@ export function DayScreen() {
                   key={tag.id}
                   type="button"
                   onClick={() => setFilterTagId(selected ? null : tag.id)}
-                  
-                  className={`min-h-[48px] shrink-0 inline-flex items-center gap-1.5 px-3 text-[0.9rem] cursor-pointer ${
+                  className={`min-h-[48px] shrink-0 inline-flex items-center gap-1.5 px-2.5 rounded-md text-[0.88rem] cursor-pointer transition-colors ${
                     selected
-                      ? 'underline text-[var(--accent)]'
-                      : ''
+                      ? 'bg-[var(--olive-bg)] text-[var(--olive-ink)] font-semibold border border-[var(--olive)]'
+                      : 'text-[var(--ink-secondary)] hover:text-[var(--ink)]'
                   }`}
                 >
                   <span>{tag.name}</span>

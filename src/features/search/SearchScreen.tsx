@@ -26,9 +26,9 @@ function HighlightText({ text, query }: { text: string; query: string }) {
     <>
       {parts.map((part, idx) =>
         part.toLowerCase() === q.toLowerCase() ? (
-          <strong key={idx} className="font-bold underline decoration-[var(--accent)] decoration-2">
+          <mark key={idx} className="bg-[var(--yellow-bg)] text-[var(--yellow-ink)] font-semibold rounded-[2px] px-0.5 not-italic">
             {part}
-          </strong>
+          </mark>
         ) : (
           <span key={idx}>{part}</span>
         )
@@ -223,7 +223,9 @@ export function SearchScreen() {
             <select
               value={tagId}
               onChange={(e) => setTagId(e.target.value)}
-              className="min-h-[48px] w-full rounded-[4px] border border-[var(--ink)] bg-[var(--paper)] px-3 text-[0.95rem] text-[var(--ink)]"
+              className={`min-h-[48px] w-full rounded-[4px] border bg-[var(--paper)] px-3 text-[0.95rem] text-[var(--ink)] ${
+                tagId ? 'border-[var(--olive)] bg-[var(--olive-bg)]' : 'border-[var(--ink)]'
+              }`}
             >
               <option value="">Any tag</option>
               {tags.map((t) => (

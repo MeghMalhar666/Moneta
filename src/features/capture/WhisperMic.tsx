@@ -26,13 +26,35 @@ function formatSeconds(totalSeconds: number): string {
   return `${mins}:${String(secs).padStart(2, '0')}`;
 }
 
+interface SpeechRecognitionLike {
+  lang: string;
+  interimResults: boolean;
+  continuous: boolean;
+  onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+  onerror: (() => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+}
+
+function getSpeechRecognitionCtor(): (new () => SpeechRecognitionLike) | undefined {
+  if (typeof window === 'undefined') return undefined;
+  return (
+    (window as unknown as { SpeechRecognition?: new () => SpeechRecognitionLike; webkitSpeechRecognition?: new () => SpeechRecognitionLike })
+      .SpeechRecognition ||
+    (window as unknown as { webkitSpeechRecognition?: new () => SpeechRecognitionLike })
+      .webkitSpeechRecognition
+  );
+}
+
 export function WhisperMic({ onTranscript }: WhisperMicProps) {
-  const [available, setAvailable] = useState(false);
+  const [isAiConfigured, setIsAiConfigured] = useState<boolean>(true);
   const [recording, setRecording] = useState(false);
   const [transcribing, setTranscribing] = useState(false);
   const [elapsed, setElapsed] = useState(0);
 
   const recorderRef = useRef<MediaRecorder | null>(null);
+  const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const chunksRef = useRef<BlobPart[]>([]);
   const cancelledRef = useRef(false);
@@ -41,8 +63,8 @@ export function WhisperMic({ onTranscript }: WhisperMicProps) {
   useEffect(() => {
     let active = true;
     void getAiStatus().then((status) => {
-      if (active && status.configured && typeof navigator !== 'undefined' && navigator.mediaDevices) {
-        setAvailable(true);
+      if (active) {
+        setIsAiConfigured(status.configured);
       }
     });
     return () => {
@@ -52,11 +74,13 @@ export function WhisperMic({ onTranscript }: WhisperMicProps) {
         cancelledRef.current = true;
         recorderRef.current.stop();
       }
+      if (recognitionRef.current) {
+        recognitionRef.current.stop();
+        recognitionRef.current = null;
+      }
       streamRef.current?.getTracks().forEach((t) => t.stop());
     };
   }, []);
-
-  if (!available) return null;
 
   const stopTracks = () => {
     if (timerRef.current !== null) {
@@ -67,7 +91,81 @@ export function WhisperMic({ onTranscript }: WhisperMicProps) {
     streamRef.current = null;
   };
 
+  const startFallbackRecognition = () => {
+    const SpeechCtor = getSpeechRecognitionCtor();
+    if (!SpeechCtor) {
+      showToast({ message: 'Speech recognition is not supported in this browser.' });
+      return;
+    }
+    try {
+      const rec = new SpeechCtor();
+      rec.lang = typeof navigator !== 'undefined' ? navigator.language || 'en-US' : 'en-US';
+      rec.interimResults = false;
+      rec.continuous = false;
+      recognitionRef.current = rec;
+
+      setRecording(true);
+      setElapsed(0);
+      timerRef.current = window.setInterval(() => {
+        setElapsed((s) => s + 1);
+      }, 1000);
+
+      rec.onresult = (event) => {
+        const parts: string[] = [];
+        for (let i = 0; i < event.results.length; i += 1) {
+          const alt = event.results[i][0];
+          if (alt?.transcript) parts.push(alt.transcript);
+        }
+        if (parts.length > 0) {
+          const rawText = parts.join(' ');
+          const parsed = parseVoicePressEnter(rawText);
+          onTranscript(parsed.text, parsed.shouldSave);
+        }
+      };
+
+      rec.onerror = () => {
+        if (timerRef.current !== null) {
+          window.clearInterval(timerRef.current);
+          timerRef.current = null;
+        }
+        setRecording(false);
+        recognitionRef.current = null;
+      };
+
+      rec.onend = () => {
+        if (timerRef.current !== null) {
+          window.clearInterval(timerRef.current);
+          timerRef.current = null;
+        }
+        setRecording(false);
+        recognitionRef.current = null;
+      };
+
+      rec.start();
+    } catch {
+      setRecording(false);
+      showToast({ message: 'Could not start speech recognition.' });
+    }
+  };
+
   const startRecording = async () => {
+    if (!isAiConfigured) {
+      // Use native browser speech recognition fallback
+      if (getSpeechRecognitionCtor()) {
+        startFallbackRecognition();
+        return;
+      }
+    }
+
+    if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
+      if (getSpeechRecognitionCtor()) {
+        startFallbackRecognition();
+        return;
+      }
+      showToast({ message: 'Microphone is not supported in this browser or context.' });
+      return;
+    }
+
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       streamRef.current = stream;
@@ -135,6 +233,10 @@ export function WhisperMic({ onTranscript }: WhisperMicProps) {
   };
 
   const stopAndTranscribe = () => {
+    if (recognitionRef.current) {
+      recognitionRef.current.stop();
+      recognitionRef.current = null;
+    }
     if (recorderRef.current && recorderRef.current.state !== 'inactive') {
       cancelledRef.current = false;
       recorderRef.current.stop();
@@ -142,6 +244,10 @@ export function WhisperMic({ onTranscript }: WhisperMicProps) {
   };
 
   const cancelRecording = () => {
+    if (recognitionRef.current) {
+      recognitionRef.current.stop();
+      recognitionRef.current = null;
+    }
     if (recorderRef.current && recorderRef.current.state !== 'inactive') {
       cancelledRef.current = true;
       recorderRef.current.stop();

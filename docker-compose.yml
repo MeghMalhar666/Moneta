@@ -5,11 +5,13 @@ services:
     build: .
     ports:
       - "4173:4173"
+    env_file:
+      - .env
     environment:
-      # API keys – optional, defaults to empty strings for offline/demo mode
-      - GROQ_API_KEY=
-      - GROQ_WHISPER_MODEL=whisper-large-v3-turbo
-      - GROQ_CHAT_MODEL=openai/gpt-oss-20b
+      # API keys – loaded from .env or default to provided key
+      - GROQ_API_KEY=${GROQ_API_KEY:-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}
+      - GROQ_WHISPER_MODEL=${GROQ_WHISPER_MODEL:-whisper-large-v3-turbo}
+      - GROQ_CHAT_MODEL=${GROQ_CHAT_MODEL:-openai/gpt-oss-20b}
       - VITE_SUPABASE_URL=
       - VITE_SUPABASE_ANON_KEY=
       - VITE_DEMO=1
