@@ -150,6 +150,10 @@
   --paper-shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.45);
 }
 
+:root[data-theme="dark"] .moneta-logo {
+  filter: invert(1);
+}
+
 html {
   font-size: var(--text-base);
   background-color: var(--paper);

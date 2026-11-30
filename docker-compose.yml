@@ -1,0 +1,21 @@
+version: "3.9"
+
+services:
+  web:
+    build: .
+    ports:
+      - "4173:4173"
+    environment:
+      # API keys – optional, defaults to empty strings for offline/demo mode
+      - GROQ_API_KEY=
+      - GROQ_WHISPER_MODEL=whisper-large-v3-turbo
+      - GROQ_CHAT_MODEL=openai/gpt-oss-20b
+      - VITE_SUPABASE_URL=
+      - VITE_SUPABASE_ANON_KEY=
+      - VITE_DEMO=1
+      - VITE_DEMO_EMAIL=demo@moneta.app
+      - VITE_DEMO_PASSWORD=demo-password
+      - VITE_VAPID_PUBLIC_KEY=
+    # Uncomment the following lines to mount source code for live rebuilds (optional)
+    # volumes:
+    #   - .:/app:ro

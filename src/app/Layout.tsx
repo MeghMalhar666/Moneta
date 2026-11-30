@@ -4,7 +4,6 @@ import { useQueryClient } from '@tanstack/react-query';
 import {
   Calendar,
   Compass,
-  Feather,
   PenLine,
   Settings,
   Tag,
@@ -105,10 +104,11 @@ export function Layout() {
               to="/"
               className="flex items-center gap-2.5 font-serif-display text-[1.45rem] font-semibold tracking-tight text-[var(--ink)] no-underline hover:text-[var(--ink-secondary)] transition-colors group"
             >
-              <span className="flex h-7 w-7 items-center justify-center rounded-sm bg-[var(--accent)] text-[var(--accent-ink)] shadow-xs transition-transform group-hover:scale-105">
-                <Feather size={15} strokeWidth={2.2} />
-              </span>
-              <span>Moneta</span>
+              <img
+                src="/moneta-logo.png"
+                alt="Moneta"
+                className="moneta-logo h-12 w-auto shrink-0 transition-transform group-hover:scale-105"
+              />
             </Link>
 
             <nav aria-label="Desktop primary" className="hidden lg:flex items-center space-x-1">
